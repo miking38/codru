@@ -90,6 +90,7 @@ enum SelfCheck {
         copies.handle(.capture, at: uptime(), count: board.changeCount)
         pause(0.4)
         board.clearContents()
+        pause(0.7)   // 비운 뒤 내용이 늦게 들어오는 경우
         board.setData(images[5], forType: .png)
         check("캡처 단축키 뒤의 이미지를 스크린샷으로 저장한다",
               wait { store.items.count == before + 1 && store.items[0].source == .captureClipboard })

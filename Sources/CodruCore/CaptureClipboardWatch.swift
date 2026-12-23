@@ -19,6 +19,9 @@ public struct CaptureClipboardWatch: Sendable {
         deadline = now + Self.window
     }
 
+    /// 비워지기만 하고 내용이 아직 없을 때 다음 확인에서 다시 본다.
+    public mutating func recheck() { count = -1 }
+
     public mutating func disarm() { deadline = nil }
 
     public mutating func sample(count: Int, at now: TimeInterval) -> Decision {

@@ -52,12 +52,15 @@ final class CopyCoordinator {
     private func settle(_ settler: ClipboardSettler) {
         settleTimer?.invalidate()
         var settler = settler
+        let deadline = ProcessInfo.processInfo.systemUptime + 3
         settleTimer = Self.timer(0.03) { [weak self] timer in
             guard let self else { return timer.invalidate() }
             switch settler.sample(count: pasteboard.changeCount, at: ProcessInfo.processInfo.systemUptime) {
             case .wait: return
             case .giveUp: timer.invalidate()
             case .read:
+                // 앱이 클립보드를 비운 뒤 내용을 늦게 넣기도 한다.
+                if (pasteboard.types ?? []).isEmpty, ProcessInfo.processInfo.systemUptime < deadline { return }
                 timer.invalidate()
                 saveClipboard()
             }
@@ -104,6 +107,7 @@ final class CopyCoordinator {
             case .wait: break
             case .idle: stopWatching()
             case .inspect:
+                if (pasteboard.types ?? []).isEmpty { return watch.recheck() }
                 guard case .image(let data, let ext)? = PasteboardReader.readCapture(pasteboard) else { return }
                 watch.disarm()
                 stopWatching()
