@@ -25,6 +25,14 @@ enum DemoData {
                               ("https://example.com/spring-picnic/checklist", 5), ("https://example.com/recipes/lemonade", 4), ("www.example.org/news", 0.7)] {
             try store.addText(link, kind: .link, now: ago(hours))
         }
+        // 여러 번 복사한 링크
+        for hours in [8.0, 6, 3.5] { try store.addText("https://example.com/spring-picnic/checklist", kind: .link, now: ago(hours)) }
+        for (link, hours) in [("https://drawer-club.slack.com/archives/C0DEMO001/p1798000000123456", 7.0),
+                              ("https://drawer-club.slack.com/archives/C0DEMO001/p1798003600123456?thread_ts=1798000000.123456", 6),
+                              ("https://picnic-crew.slack.com/archives/C0DEMO002", 2)] {
+            try store.addText(link, kind: .link, now: ago(hours))
+        }
+        try store.addText("https://drawer-club.slack.com/archives/C0DEMO001/p1798000000123456", kind: .link, now: ago(1.5))
         try store.addText("SELECT name, count(*)\nFROM drawers\nGROUP BY name;", now: ago(3))
         try store.addText(L("다음 주 회의는 화요일 오후 3시로 옮길게요. 자료는 월요일까지 공유 폴더에 올려주세요!",
                             "Let’s move next week’s meeting to Tuesday at 3. Please add your slides to the shared folder by Monday!"), now: ago(1))

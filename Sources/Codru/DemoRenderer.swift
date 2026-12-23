@@ -31,6 +31,9 @@ enum DemoRenderer {
                 let links = model(store)
                 links.shelf = .links
                 try save("links", LibraryView(model: links))
+                let slack = model(store)
+                slack.shelf = .slack
+                try save("slack", LibraryView(model: slack))
                 let files = model(store)
                 files.shelf = .files
                 files.unreadable = [files.systemFolder]

@@ -6,7 +6,7 @@ public enum ItemKind: String, Codable, CaseIterable, Sendable {
     public var shelf: Shelf {
         switch self {
         case .text: .text
-        case .link: .links
+        case .link: .links   // Slack 주소는 Item.shelf에서 나눈다
         case .screenshot, .image, .imageFile, .recording: .images
         case .file: .files
         }
@@ -14,7 +14,7 @@ public enum ItemKind: String, Codable, CaseIterable, Sendable {
 
     public var folder: StorageFolder {
         switch shelf {
-        case .text, .links: .text
+        case .text, .links, .slack: .text
         case .images: .images
         case .files: .files
         }
@@ -26,7 +26,7 @@ public enum ItemKind: String, Codable, CaseIterable, Sendable {
 
 /// 화면 탭
 public enum Shelf: CaseIterable, Sendable {
-    case text, links, images, files
+    case text, links, slack, images, files
 }
 
 /// 저장 폴더 이름. 링크도 글자이므로 텍스트 폴더에 둔다.
@@ -52,12 +52,28 @@ public struct Item: Codable, Identifiable, Equatable, Sendable {
     public var pixelWidth: Int?
     public var pixelHeight: Int?
     public var recognizedText: String?
+    /// 복사한 횟수. 예전 목록에는 없다.
+    var copyCount: Int?
+    /// 본문 속 주소를 링크로 모았는지. 지운 링크가 다시 생기지 않게 한 번만 모은다.
+    var linksCollected: Bool?
     /// 본문은 목록 파일에 넣지 않고 따로 저장한다
     public var text: String?
 
     enum CodingKeys: String, CodingKey {
         case id, kind, source, createdAt, expiresAt, pinned, name, byteCount, digest
-        case pixelWidth, pixelHeight, recognizedText
+        case pixelWidth, pixelHeight, recognizedText, copyCount, linksCollected
+    }
+
+    public var timesCopied: Int { copyCount ?? 1 }
+
+    public var link: LinkInfo? { kind == .link ? text.flatMap(LinkInfo.init) : nil }
+
+    /// 이 항목이 보이는 탭
+    public var shelf: Shelf { link?.slack != nil ? .slack : kind.shelf }
+
+    /// 링크 탭 순서: 많이 복사한 것부터, 같으면 최근 것부터
+    public static func byCopies(_ a: Item, _ b: Item) -> Bool {
+        (a.timesCopied, a.createdAt) > (b.timesCopied, b.createdAt)
     }
 
     public func remaining(at now: Date) -> TimeInterval { expiresAt.timeIntervalSince(now) }

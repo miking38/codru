@@ -10,6 +10,7 @@ mkdir -p docs/images
 for lang in ko en; do
   cp "$work/hero-$lang-light.png" "docs/images/hero-$lang.png"
   cp "$work/links-$lang-light.png" "docs/images/links-$lang.png"
+  cp "$work/slack-$lang-light.png" "docs/images/slack-$lang.png"
   cp "$work/images-$lang-dark.png" "docs/images/images-$lang-dark.png"
   cp "$work/settings-$lang-light.png" "docs/images/settings-$lang.png"
   cp "$work/welcome-$lang-light.png" "docs/images/welcome-$lang.png"

@@ -9,6 +9,8 @@ public struct LinkInfo: Equatable, Sendable {
     /// 사이트 뒤의 경로와 검색 조건. 한글 주소는 풀어서 보여준다.
     public let detail: String
 
+    public var slack: SlackLink? { SlackLink(url) }
+
     public init?(_ string: String) {
         let trimmed = string.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, trimmed.rangeOfCharacter(from: .whitespacesAndNewlines) == nil else { return nil }
@@ -21,6 +23,13 @@ public struct LinkInfo: Equatable, Sendable {
             self.url = url
             site = domain.lowercased()
             detail = String(address)
+            return
+        }
+
+        if trimmed.lowercased().hasPrefix("slack://"), trimmed.count > 8, let url = URL(string: trimmed) {
+            self.url = url
+            site = "slack.com"
+            detail = String(trimmed.dropFirst(8))
             return
         }
 

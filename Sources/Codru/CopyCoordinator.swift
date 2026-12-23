@@ -117,8 +117,7 @@ final class CopyCoordinator {
         queue.async { [store, notify] in
             do {
                 switch content {
-                case .text(let text): try store.addText(text)
-                case .link(let link): try store.addText(link, kind: .link)
+                case .text(let text), .link(let text): try store.addCopied(text)
                 case .image(let data, let ext):
                     guard try store.addImage(data, ext: ext, source: .copy) != nil else { return }
                 case .files(let urls):

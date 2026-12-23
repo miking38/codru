@@ -57,7 +57,7 @@ struct LibraryView: View {
                 }
             }
             if model.shelf == .images, model.filters.count > 1 { filterBar }
-            if model.shelf == .links, model.sites.count > 1 { siteBar }
+            if [.links, .slack].contains(model.shelf), model.sites.count > 1 { siteBar }
         }
         .padding([.horizontal, .top], 12)
         .padding(.bottom, 8)
@@ -77,7 +77,7 @@ struct LibraryView: View {
             HStack(spacing: 5) {
                 FilterChip(title: L("전체", "All"), isOn: model.site == nil) { model.site = nil }
                 ForEach(model.sites, id: \.self) { site in
-                    FilterChip(title: site, isOn: model.site == site) { model.site = site }
+                    FilterChip(title: model.shelf == .slack ? SlackText.workspace(site) : site, isOn: model.site == site) { model.site = site }
                 }
             }
         }
@@ -152,8 +152,8 @@ private struct TabButton: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 5) {
-                Text(title).fontWeight(isOn ? .semibold : .regular)
+            HStack(spacing: 4) {
+                Text(title).lineLimit(1).fixedSize().fontWeight(isOn ? .semibold : .regular)
                 Text("\(count)").font(.caption).monospacedDigit().opacity(0.75)
             }
             .frame(maxWidth: .infinity)
@@ -380,18 +380,25 @@ private struct LinkRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
-            Text(link.site.prefix(1).uppercased())
+            Text(title.prefix(1).uppercased())
                 .font(.system(size: 13, weight: .bold))
                 .foregroundStyle(Theme.accent)
                 .frame(width: 28, height: 28)
                 .background(Theme.inside, in: RoundedRectangle(cornerRadius: 6))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
-                Text(link.site).fontWeight(.semibold).lineLimit(1).truncationMode(.middle)
-                if !link.detail.isEmpty {
-                    Text(link.detail).font(.callout).foregroundStyle(Theme.faint).lineLimit(2).truncationMode(.middle)
+                Text(title).fontWeight(.semibold).lineLimit(1).truncationMode(.middle)
+                if !detail.isEmpty {
+                    Text(detail).font(.callout).foregroundStyle(Theme.faint).lineLimit(2).truncationMode(.middle)
                 }
-                RemainingLabel(item: item, now: model.now).font(.caption)
+                HStack(spacing: 6) {
+                    if item.timesCopied > 1 {
+                        Text(L("\(item.timesCopied)번 복사", "Copied \(item.timesCopied)×"))
+                            .fontWeight(.semibold).foregroundStyle(Theme.accent)
+                    }
+                    RemainingLabel(item: item, now: model.now)
+                }
+                .font(.caption)
             }
             Spacer(minLength: 0)
         }
@@ -401,6 +408,9 @@ private struct LinkRow: View {
         .modifier(ItemChrome(item: item, model: model, actionAlignment: .bottomTrailing))
         .help(item.text ?? "")
     }
+
+    private var title: String { link.slack == nil ? link.site : SlackText.workspace(link.site) }
+    private var detail: String { link.slack.flatMap(SlackText.describe) ?? link.detail }
 }
 
 private struct ImageTile: View {
@@ -456,11 +466,36 @@ private struct Thumbnail: View {
     }
 }
 
+/// Slack 주소를 읽기 쉬운 말로 바꾼다.
+enum SlackText {
+    static func workspace(_ site: String) -> String {
+        URL(string: "https://" + site).flatMap(SlackLink.init)?.workspace ?? "Slack"
+    }
+
+    static func describe(_ link: SlackLink) -> String? {
+        switch link.target {
+        case .message(let date): L("메시지 · \(time(date))", "Message · \(time(date))")
+        case .reply(let date): L("스레드 답글 · \(time(date))", "Thread reply · \(time(date))")
+        case .channel: L("채널", "Channel")
+        case .file(let name): L("파일 · \(name)", "File · \(name)")
+        case .other: nil
+        }
+    }
+
+    private static func time(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: Lang.isKorean ? "ko_KR" : "en_US")
+        formatter.setLocalizedDateFormatFromTemplate("MMMdjmm")
+        return formatter.string(from: date)
+    }
+}
+
 extension Shelf {
     var title: String {
         switch self {
         case .text: L("텍스트", "Text")
         case .links: L("링크", "Links")
+        case .slack: "Slack"
         case .images: L("이미지", "Images")
         case .files: L("파일", "Files")
         }

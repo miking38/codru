@@ -21,7 +21,8 @@ Most things you copy or capture matter for a day or two. Codru holds on to them 
 ## What it does
 
 - **Keeps what you copy.** Text, links, images, and files. If you'd rather pick, switch to "Only when I press ⌘C twice" in Settings.
-- **Gives links their own tab.** Copied addresses are split into site and path, and you can filter by site. Codru only reads the address; it never visits the page.
+- **Gives links their own tab.** Copied addresses are split into site and path, and you can filter by site. The links you copy most rise to the top. Codru only reads the address; it never visits the page.
+- **Sorts Slack links into a Slack tab.** It shows the workspace, whether the link is a message, thread reply, channel, or file, and when the message was sent. The tab appears once you've kept a Slack link.
 - **Collects screenshots by itself,** whether they're saved as files or sent to the clipboard.
 - **Empties itself.** Each kind of item has its own time limit. Extend or pin anything you want longer.
 - **Searches inside images.** Korean and English text is recognized on your Mac.
@@ -50,7 +51,7 @@ The script checks your tools, builds and signs the app, and puts it in Applicati
 | Copy an item again | Click it, or press ↩ |
 | Preview | Space |
 | Move around | Arrow keys |
-| Switch tabs | ⇥, or ⌘1 to ⌘4 |
+| Switch tabs | ⇥, or ⌘1 to ⌘5 |
 | Open a link | ⌘O |
 | Search | ⌘F |
 | Pin or unpin | ⌘P |
@@ -59,7 +60,7 @@ The script checks your tools, builds and signs the app, and puts it in Applicati
 | Settings | ⌘, |
 | Close | esc |
 
-Addresses copied without `https://`, such as `www.example.com` or `example.com/news`, count as links too. An address inside a sentence stays with its sentence in the Text tab.
+Addresses copied without `https://`, such as `www.example.com` or `example.com/news`, count as links too. When you copy a sentence, it stays whole in the Text tab, and any address in it that starts with `https://` or `www.` is also added to Links (up to 20 at a time).
 
 Right-click an item to open a link or show a file in Finder.
 

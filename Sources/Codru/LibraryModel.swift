@@ -42,7 +42,7 @@ final class LibraryModel: ObservableObject {
     func reload() {
         now = Date()
         items = store.items
-        if shelf == .files, !hasFiles { shelf = .text }
+        if !shelves.contains(shelf) { shelf = shelf == .slack ? .links : .text }
         // 고른 종류나 사이트의 마지막 항목이 비워지면 전체를 보여준다.
         if let filter, !filters.contains(filter) { self.filter = nil }
         if let site, !sites.contains(site) { self.site = nil }
@@ -51,28 +51,32 @@ final class LibraryModel: ObservableObject {
 
     // MARK: 보이는 항목
 
-    var hasFiles: Bool { items.contains { $0.kind.shelf == .files } }
-    var shelves: [Shelf] { hasFiles ? Shelf.allCases : [.text, .links, .images] }
+    /// Slack과 파일 탭은 항목이 있을 때만 보여준다.
+    var shelves: [Shelf] {
+        let present = Set(items.map(\.shelf))
+        return Shelf.allCases.filter { ![.slack, .files].contains($0) || present.contains($0) }
+    }
 
-    func count(_ shelf: Shelf) -> Int { items.lazy.filter { $0.kind.shelf == shelf && $0.matches(self.query) }.count }
+    func count(_ shelf: Shelf) -> Int { items.lazy.filter { $0.shelf == shelf && $0.matches(self.query) }.count }
 
     /// 이미지 탭에 있는 종류만 필터로 보여준다.
     var filters: [ItemKind] {
-        let present = Set(items.filter { $0.kind.shelf == shelf }.map(\.kind))
+        let present = Set(items.filter { $0.shelf == shelf }.map(\.kind))
         return ItemKind.allCases.filter(present.contains)
     }
 
-    /// 링크 탭에 있는 사이트. 많이 챙긴 순서
+    /// 지금 탭에 있는 사이트. 많이 챙긴 순서
     var sites: [String] {
-        let counts = Dictionary(items.compactMap { $0.link?.site }.map { ($0, 1) }, uniquingKeysWith: +)
+        let counts = Dictionary(items.filter { $0.shelf == shelf }.compactMap { $0.link?.site }.map { ($0, 1) }, uniquingKeysWith: +)
         return counts.sorted { ($1.value, $0.key) < ($0.value, $1.key) }.map(\.key)
     }
 
     var visible: [Item] {
-        let matching = items.filter {
-            $0.kind.shelf == shelf && (filter == nil || $0.kind == filter)
+        var matching = items.filter {
+            $0.shelf == shelf && (filter == nil || $0.kind == filter)
                 && (site == nil || $0.link?.site == site) && $0.matches(query)
         }
+        if [.links, .slack].contains(shelf) { matching.sort(by: Item.byCopies) }
         return matching.filter(\.pinned) + matching.filter { !$0.pinned }
     }
 
@@ -101,6 +105,7 @@ final class LibraryModel: ObservableObject {
         let board = NSPasteboard.general
         board.clearContents()
         guard board.writeObjects([pasteboardItem(item)]) else { return notify(.failed) }
+        try? store.recordCopy(item.id)
         close()
         notify(.copied)
     }
@@ -171,8 +176,9 @@ final class LibraryModel: ObservableObject {
         if flags == .command {
             // 한글 자판에서도 동작하도록 키 위치로 본다.
             switch event.keyCode {
-            case 18, 19, 20, 21:
-                let index = Int(event.keyCode) - 18
+            case 18, 19, 20, 21, 23:
+                // 숫자 5의 키 번호만 이어지지 않는다.
+                let index = event.keyCode == 23 ? 4 : Int(event.keyCode) - 18
                 if shelves.indices.contains(index) { shelf = shelves[index] }
             case 31: if let selected { openLink(selected) }
             case 3: searchFocused = true
@@ -207,8 +213,4 @@ final class LibraryModel: ObservableObject {
         }
         return true
     }
-}
-
-extension Item {
-    var link: LinkInfo? { kind == .link ? text.flatMap(LinkInfo.init) : nil }
 }

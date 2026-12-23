@@ -192,6 +192,33 @@ import Testing
         #expect(PasteboardReader.classify(address) == .link(address))
     }
 
+    @Test func 문장_속_주소를_찾는다() {
+        let cases: [(String, [String])] = [
+            ("보기 https://example.com/a를 확인. 그리고 (https://example.org/b).", ["https://example.com/a", "https://example.org/b"]),
+            ("[글](https://example.com/x_(1)) <https://a.slack.com/archives/C1|채널>", ["https://example.com/x_(1)", "https://a.slack.com/archives/C1"]),
+            ("https://ko.example.org/wiki/서랍 https://ko.example.org/wiki/서랍", ["https://ko.example.org/wiki/서랍"]),
+            ("한글 뒤https://example.com, www.example.net!", ["https://example.com", "www.example.net"]),
+            ("README.md, a@example.com, main.swift/x", []),
+        ]
+        for (text, links) in cases { #expect(LinkFinder.links(in: text) == links) }
+        let many = (1...50).map { "https://example.com/\($0)" }.joined(separator: " ")
+        #expect(LinkFinder.links(in: many).count == LinkFinder.limit)
+    }
+
+    @Test func Slack_주소를_구분하고_읽는다() throws {
+        func slack(_ string: String) -> SlackLink? { LinkInfo(string)?.slack }
+        let time = Date(timeIntervalSince1970: 1_700_000_000)
+        #expect(slack("https://team.slack.com/archives/C1/p1700000000123456")?.target == .message(time))
+        #expect(slack("https://team.slack.com/archives/C1/p1700000000123456?thread_ts=1.2&cid=C1")?.target == .reply(time))
+        #expect(slack("https://team.slack.com/archives/C1")?.workspace == "team")
+        #expect(slack("https://team.slack.com/archives/C1")?.target == .channel)
+        #expect(slack("https://team.slack.com/files/U1/F1/plan.pdf")?.target == .file("plan.pdf"))
+        #expect(slack("https://app.slack.com/client/T1/C1")?.workspace == nil)
+        #expect(slack("slack://channel?team=T1&id=C1") != nil)
+        #expect(slack("https://notslack.com/archives/C1") == nil)
+        #expect(slack("https://example.com/slack.com") == nil)
+    }
+
     @Test(arguments: ["README.md", "main.swift", "docs/a.txt", "1.5/2", "a@example.com", "a@example.com/b", "www.",
                       "v1.2.3", "https://", "file:///tmp/a", "안녕.하세요/네", "보기 https://example.com", ""])
     func 주소가_아닌_글자는_텍스트다(text: String) {

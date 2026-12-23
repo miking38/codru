@@ -83,6 +83,10 @@ enum SelfCheck {
         pause(0.5)
         put("그냥 복사")
         check("복사하면 바로 저장한다", wait { hasText("그냥 복사") })
+        put("회의록은 https://example.com/notes 를 보세요")
+        check("문장 속 주소를 링크로도 모은다", wait {
+            store.items.contains { $0.shelf == .links && $0.text == "https://example.com/notes" }
+        } && hasText("회의록은 https://example.com/notes 를 보세요"))
         put("자동 비밀번호", hidden: true)
         pause(0.8)
         board.clearContents()

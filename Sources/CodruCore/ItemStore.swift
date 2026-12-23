@@ -67,6 +67,36 @@ public final class ItemStore: @unchecked Sendable {
         try addData(Data(text.utf8), name: "text.txt", kind: kind, source: .copy, now: now)
     }
 
+    /// 복사한 글을 챙긴다. 주소 하나면 링크로, 문장이면 텍스트로 두고 그 속의 주소도 링크로 모은다.
+    public func addCopied(_ text: String, now: Date = Date()) throws {
+        if case .link(let link) = PasteboardReader.classify(text) {
+            try addText(link, kind: .link, now: now)
+            return
+        }
+        let item = try addText(text, now: now)
+        for link in LinkFinder.links(in: text) { try addText(link, kind: .link, now: now) }
+        try change(item.id) { $0.linksCollected = true }
+    }
+
+    /// 이 기능이 생기기 전에 챙긴 글에서 주소를 모은다. 남은 기간은 원래 글을 따른다.
+    public func collectLinksFromOlderTexts() throws {
+        try lock.withLock {
+            for item in _items where item.kind == .text && item.linksCollected != true {
+                for link in LinkFinder.links(in: item.text ?? "")
+                where !_items.contains(where: { $0.kind == .link && $0.text == link }) {
+                    let added = try addText(link, kind: .link, now: item.createdAt)
+                    try update(added.id) { $0.expiresAt = item.expiresAt }
+                }
+                try update(item.id) { $0.linksCollected = true }
+            }
+            _items.sort { $0.createdAt > $1.createdAt }
+            try save()
+        }
+    }
+
+    /// 보관함에서 다시 복사한 것도 복사한 횟수에 넣는다.
+    public func recordCopy(_ id: UUID) throws { try change(id) { $0.copyCount = $0.timesCopied + 1 } }
+
     /// 같은 내용을 다시 복사하면 새로 만들지 않고 맨 위로 올린다.
     /// 이미 파일로 들어온 캡처가 클립보드로 또 오면 nil을 돌려준다.
     @discardableResult
@@ -197,6 +227,7 @@ public final class ItemStore: @unchecked Sendable {
         else { return nil }
         var item = _items.remove(at: index)
         item.createdAt = now
+        item.copyCount = item.timesCopied + 1
         item.expiresAt = max(item.expiresAt, now.addingTimeInterval(_retention.lifetime(for: kind)))
         _items.insert(item, at: 0)
         try save()

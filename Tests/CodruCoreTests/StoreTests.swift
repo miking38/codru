@@ -242,6 +242,41 @@ import Testing
         #expect(reopened.items[0].text == "https://example.com")
     }
 
+    @Test func 문장은_텍스트에_두고_주소는_링크와_Slack에_모은다() throws {
+        let store = try box.store()
+        try store.addCopied("일정 https://example.com/a 공지 https://team.slack.com/archives/C1", now: t0)
+        #expect(Set(store.items.map(\.shelf)) == [.text, .links, .slack])
+        #expect(store.items.count == 3)
+    }
+
+    @Test func 많이_복사한_링크가_위로_온다() throws {
+        let store = try box.store()
+        try store.addCopied("https://example.com/often", now: t0)
+        try store.addCopied("참고: https://example.com/often", now: t0 + 1)
+        try store.addCopied("https://example.com/new", now: t0 + 2)
+        try store.addCopied("https://example.com/again", now: t0 + 3)
+        let again = try #require(store.items.first { $0.text == "https://example.com/again" })
+        try store.recordCopy(again.id)
+        try store.recordCopy(again.id)
+        func order(_ store: ItemStore) -> [String?] { store.items.filter { $0.shelf == .links }.sorted(by: Item.byCopies).map(\.text) }
+        let expected = ["https://example.com/again", "https://example.com/often", "https://example.com/new"]
+        #expect(order(store) == expected)
+        #expect(order(try box.store()) == expected)   // 다시 켜도 횟수가 남는다
+    }
+
+    @Test func 예전에_챙긴_글의_주소는_한_번만_모은다() throws {
+        let store = try box.store()
+        let old = try store.addText("예전 글 https://example.com/old", now: t0)
+        try store.collectLinksFromOlderTexts()
+        let link = try #require(store.items.first { $0.kind == .link })
+        #expect(link.expiresAt == old.expiresAt)
+        #expect(link.timesCopied == 1)
+        store.remove(link.id)
+        let reopened = try box.store()
+        try reopened.collectLinksFromOlderTexts()
+        #expect(reopened.items.map(\.id) == [old.id])
+    }
+
     @Test func 파일이_사라진_항목은_목록에서_뺀다() throws {
         let store = try box.store()
         let item = try store.addText("a")

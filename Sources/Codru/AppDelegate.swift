@@ -60,6 +60,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             model.shortcutTaken = !hotkey.register(combo)
         }.store(in: &bag)
 
+        if !isDemo { try? store.collectLinksFromOlderTexts() }
         store.onChange = { [weak self] in
             DispatchQueue.main.async { self?.storeChanged() }
         }
