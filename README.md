@@ -1,37 +1,36 @@
-<p align="center"><img src="docs/images/icon.png" width="128" alt="A yellow drawer holding a note and a photo"></p>
-<h1 align="center">Codru</h1>
-<p align="center">A Mac menu bar app that keeps what you copy, picks up your screenshots, and empties itself on schedule.</p>
-<p align="center">English · <a href="README.ko.md">한국어</a> · <a href="README.ko.md#사용법">한글 사용법 보기</a></p>
+<p align="center"><img src="docs/images/icon.png" width="128" alt="종이와 사진이 담긴 노란 서랍 아이콘"></p>
+<h1 align="center">챙겨</h1>
+<p align="center">복사하면 챙겨두고, 스크린샷은 알아서 챙기고, 기간이 지나면 스스로 비우는 맥 메뉴바 앱</p>
 
-![The Text, Links, and Images tabs](docs/images/hero-en.png)
+![텍스트, 링크, 이미지 탭](docs/images/hero-ko.png)
 
 > [!IMPORTANT]
-> **By default, new screenshots move off your Desktop and into Codru.**
-> To leave the originals where they are, choose **Leave originals** on the welcome screen or in **Settings → Screenshot originals**.
-> Screenshots you took before installing are never touched.
+> **앞으로 찍는 스크린샷은 바탕화면에 남지 않고 챙겨로 옮겨져요.** 기본 설정이 그래요.
+> 원본을 그대로 두려면 첫 실행 화면이나 **설정 → 스크린샷 저장 방식 → 원본 두기**를 고르세요.
+> 설치하기 전부터 있던 스크린샷은 건드리지 않아요.
 
-## The name
+## 이름 이야기
 
-**Co**py **dr**awer for **u**: **codru**. Type those five letters on a Korean keyboard and you get **챙겨** (*chaenggyeo*), which means "take it with you."
+**co**py **dr**awer for **u**, 줄여서 **codru**. 이걸 한글 자판으로 치면 **챙겨**가 됩니다.
 
-## Why
+## 왜 만들었나
 
-Most things you copy or capture matter for a day or two. Codru holds on to them for that long, then clears them out. Pin the few you want to keep, and there's nothing else to tidy up.
+방금 복사한 것과 스크린샷은 대개 하루 이틀만 필요합니다. 챙겨는 그동안만 맡아두었다가 시간이 지나면 알아서 비웁니다. 오래 둘 것만 고정하면 되니 따로 정리할 일이 없습니다.
 
-## What it does
+## 할 수 있는 일
 
-- **Keeps what you copy.** Text, links, images, and files. If you'd rather pick, switch to "Only when I press ⌘C twice" in Settings.
-- **Gives links their own tab.** Copied addresses are split into site and path, and you can filter by site. The links you copy most rise to the top. Codru only reads the address; it never visits the page.
-- **Sorts Slack links into a Slack tab.** It shows the workspace, whether the link is a message, thread reply, channel, or file, and when the message was sent. The tab appears once you've kept a Slack link.
-- **Collects screenshots by itself,** whether they're saved as files or sent to the clipboard.
-- **Empties itself.** Each kind of item has its own time limit. Extend or pin anything you want longer.
-- **Searches inside images.** Korean and English text is recognized on your Mac.
-- **Gives things back.** Click to copy again, or drag an item into another app.
-- **Runs in the background.** Codru stays in the menu bar with no window open. Leave "Open at login" checked on the welcome screen and it starts with your Mac.
+- **복사하면 바로 챙기기** — 텍스트, 링크, 이미지, 파일. 고른 것만 챙기고 싶으면 설정에서 "⌘C를 두 번 눌렀을 때만"으로 바꿀 수 있습니다.
+- **링크 따로 모으기** — 복사한 주소는 링크 탭에 모입니다. 사이트와 경로를 나눠 보여주고, 사이트별로 골라 볼 수 있습니다. 여러 번 복사한 링크일수록 위에 나옵니다. 주소만 분석하고 접속하지는 않습니다.
+- **Slack 링크는 Slack 탭에** — 워크스페이스와 메시지, 스레드 답글, 채널, 파일을 구분하고 메시지를 쓴 시각을 보여줍니다. Slack 링크를 챙기면 탭이 나타납니다.
+- **스크린샷 자동으로 챙기기** — 파일로 저장한 캡처와 클립보드로 찍은 캡처 모두.
+- **알아서 비우기** — 종류마다 보관 기간이 있고, 하나씩 연장하거나 고정할 수 있습니다.
+- **찾기** — 이미지 속 한국어와 영어 글자도 검색됩니다. 글자 인식은 맥 안에서 합니다.
+- **꺼내 쓰기** — 클릭하면 다시 복사되고, 다른 앱으로 끌어다 놓을 수도 있습니다.
+- **백그라운드에서 실행** — 창을 닫아도 메뉴바에서 계속 동작합니다. 첫 실행 화면의 "로그인할 때 열기"를 켜두면 맥을 켤 때 함께 시작합니다.
 
-## Install
+## 설치
 
-You need macOS 14 or later on Apple Silicon (M1 or newer). Xcode isn't required, but Command Line Tools 16 or later (Swift 6) is. If you don't have it, run `xcode-select --install` first.
+macOS 14 이상, Apple Silicon(M1 이후) 맥이 필요합니다. Xcode는 없어도 되고 Command Line Tools 16 이상(Swift 6)이면 됩니다. 없으면 `xcode-select --install`로 먼저 설치하세요.
 
 ```bash
 git clone https://github.com/miking38/codru.git
@@ -39,79 +38,146 @@ cd codru
 ./install.sh
 ```
 
-The script checks your tools, builds and signs the app, and puts it in Applications.
+도구 확인, 빌드, 서명, 응용 프로그램 폴더로 설치까지 한 번에 끝납니다.
 
-## Using it
+## 사용법
 
-| To do this | Do this |
+### 30초 만에 써보기
+
+1. 아무 글이나 **⌘C**로 복사하세요. 챙겨가 바로 보관합니다.
+2. **⇧⌘Space**(shift + command + space)를 눌러 보관함을 여세요. 메뉴바의 서랍 아이콘을 눌러도 됩니다.
+3. 꺼낼 항목에 적힌 **숫자**를 누르거나 항목을 클릭하세요. 다시 복사되면서 보관함이 닫힙니다.
+4. 원하는 곳에 **⌘V**로 붙여넣으세요.
+
+예를 들어 맨 위에 있는 항목은 **⇧⌘Space → 1 → ⌘V**로 바로 붙여넣을 수 있습니다.
+
+### 처음 실행할 때
+
+<img src="docs/images/welcome-ko.png" width="420" alt="스크린샷 저장 방식, 권한, 로그인할 때 열기를 고르는 첫 실행 화면">
+
+1. **스크린샷 저장 방식**을 고르세요. "원본 옮기기"는 바탕화면에서 보관함으로 옮기고, "원본 두기"는 원본을 그대로 둔 채 사본만 챙깁니다.
+2. **입력 모니터링**은 선택입니다. 꺼두어도 복사한 것과 스크린샷 파일은 챙깁니다.
+3. 맥을 켤 때마다 함께 시작하려면 **로그인할 때 열기**를 켜두세요.
+4. **시작하기**를 누른 뒤 macOS가 데스크탑 폴더 접근을 물으면 허용하세요. 새 스크린샷을 찾는 데 필요합니다.
+
+이 화면은 메뉴바 아이콘을 오른쪽 클릭해 **처음 안내 보기**로 다시 열 수 있습니다.
+
+### 보관함 둘러보기
+
+| 탭 | 들어 있는 것 | 순서 |
+| --- | --- | --- |
+| 텍스트 | 복사한 글 | 최근 것부터 |
+| 링크 | 복사한 주소와 문장 속 주소 | 많이 복사한 것부터 |
+| Slack | Slack 메시지, 스레드 답글, 채널, 파일 링크 | 많이 복사한 것부터 |
+| 이미지 | 스크린샷, 화면 녹화, 복사한 이미지 | 최근 것부터 |
+| 파일 | Finder에서 복사한 파일 | 최근 것부터 |
+
+- 고정한 항목은 어느 탭에서나 맨 위에 있습니다.
+- Slack과 파일 탭은 챙긴 것이 있을 때만 나타납니다.
+- 탭은 **⇥**나 **⌘1 ~ ⌘5**로 바꿉니다. 번호는 화면에 보이는 탭 순서입니다.
+
+### 다시 꺼내 쓰기
+
+- **복사하기:** 항목을 클릭하거나 숫자 **1 ~ 9**를 누르세요. 방향키로 고른 뒤 **↩**를 눌러도 됩니다.
+- **끌어다 놓기:** 항목을 다른 앱으로 끌어다 놓으세요. 보관함에도 그대로 남습니다.
+- **크게 보기:** 항목을 고르고 **스페이스바**를 누르세요. 한 번 더 누르면 닫힙니다.
+- **찾기:** **⌘F**를 누르고 검색어를 입력하세요. 이미지 속 글자도 찾습니다. 검색창에 입력하는 동안에는 숫자 키도 검색어로 들어갑니다.
+
+### 링크 열기
+
+링크를 클릭하면 **복사**됩니다. 브라우저에서 **열려면** 오른쪽 화살표 버튼을 누르거나, **⌘ + 클릭** 또는 **⌘O**를 쓰세요.
+
+<img src="docs/images/links-ko.png" width="360" alt="많이 복사한 링크가 위에 있고 줄마다 열기 버튼이 있는 링크 탭">
+
+- 문장을 복사하면 문장은 텍스트 탭에 그대로 두고, 그 안의 `https://`나 `www.`로 시작하는 주소도 링크 탭에 모읍니다(한 번에 20개까지).
+- 주소만 복사했다면 `example.com/news`처럼 `https://`가 없어도 링크로 봅니다.
+- 사이트가 여러 곳이면 위쪽 버튼으로 골라 볼 수 있습니다. Slack 탭에서는 워크스페이스별로 고릅니다.
+
+### 오래 두거나 바로 비우기
+
+챙긴 것은 [보관 기간](#보관-기간)이 지나면 알아서 비워집니다. 항목을 고르고 이렇게 바꿀 수 있습니다.
+
+- **계속 두기:** **⌘P**로 고정합니다. 다시 누르면 풀립니다.
+- **조금 더 두기:** **⌘E**를 누를 때마다 24시간씩 늘어납니다.
+- **바로 비우기:** **⌘⌫**를 누릅니다.
+
+항목에 마우스를 올리면 나오는 버튼이나 오른쪽 클릭 메뉴로도 할 수 있습니다. 이미지와 파일은 오른쪽 클릭 메뉴에서 **Finder에서 보기**도 됩니다.
+
+### 내게 맞게 바꾸기
+
+보관함에서 **⌘,**를 누르거나 메뉴바 아이콘을 오른쪽 클릭해 **설정…**을 여세요.
+
+- **여는 단축키:** "보관함 열기" 옆의 단축키를 누르고 원하는 조합을 입력합니다.
+- **고른 것만 챙기기:** "복사를 챙기는 방법"에서 "⌘C를 두 번 눌렀을 때만"을 고릅니다. 입력 모니터링 권한이 필요하고, 두 번 누르는 간격(기본 0.4초)도 조절할 수 있습니다.
+- **다른 캡처 앱 함께 쓰기:** "살펴보는 폴더"에 그 앱의 저장 폴더를 추가합니다.
+
+### 단축키 모아보기
+
+⇧⌘Space를 뺀 나머지는 보관함이 열려 있을 때 씁니다.
+
+| 키 | 하는 일 |
 | --- | --- |
-| Keep something | Copy as usual, with ⌘C or a Copy menu |
-| Keep only what you pick | Choose "Only when I press ⌘C twice" in Settings, then press ⌘C twice within 0.4 seconds (adjustable) |
-| Open the drawer | Click the drawer icon in the menu bar, or press ⇧⌘Space (you can change it) |
-| Copy an item again | Click it, or press ↩ |
-| Copy by position | With the drawer open, press 1 to 9 (each item shows its number) |
-| Preview | Space |
-| Move around | Arrow keys |
-| Switch tabs | ⇥, or ⌘1 to ⌘5 |
-| Open a link | Click its arrow button, ⌘-click it, or press ⌘O |
-| Search | ⌘F |
-| Pin or unpin | ⌘P |
-| Keep 24 more hours | ⌘E |
-| Remove | ⌘⌫ |
-| Settings | ⌘, |
-| Close | esc |
+| ⇧⌘Space | 보관함 열기 (변경 가능) |
+| 1 ~ 9 | 위에서부터 그 순서의 항목 복사 |
+| ↩ | 고른 항목 복사 |
+| 방향키 | 항목 이동 |
+| ⇥, ⌘1 ~ ⌘5 | 탭 바꾸기 |
+| 스페이스 | 크게 보기 |
+| ⌘O | 링크 열기 |
+| ⌘F | 찾기 |
+| ⌘P | 고정, 고정 풀기 |
+| ⌘E | 24시간 더 두기 |
+| ⌘⌫ | 비우기 |
+| ⌘, | 설정 |
+| esc | 닫기 |
 
-Addresses copied without `https://`, such as `www.example.com` or `example.com/news`, count as links too. When you copy a sentence, it stays whole in the Text tab, and any address in it that starts with `https://` or `www.` is also added to Links (up to 20 at a time).
+<img src="docs/images/images-ko-dark.png" width="360" alt="다크 모드의 이미지 탭">
 
-Right-click an item to open a link or show a file in Finder.
+### 스크린샷
 
-<img src="docs/images/images-en-dark.png" width="360" alt="The Images tab in dark mode">
-
-### Screenshots
-
-| Type | Shortcut | How Codru gets it |
+| 방식 | 단축키 | 챙기는 방법 |
 | --- | --- | --- |
-| Whole screen | ⌘⇧3 | The saved file (all of them, if you have several displays) |
-| Selection or window | ⌘⇧4, ⌘⇧4 + Space | The saved file |
-| Screenshot toolbar, screen recording | ⌘⇧5 | The saved file |
-| Touch Bar | ⌘⇧6 | The saved file |
-| Straight to the clipboard | Any of the above + ⌃ | The clipboard image |
-| Another capture app | Depends on the app | New images and videos in a folder you add in Settings |
+| 전체 화면 | ⌘⇧3 | 저장된 파일 (모니터가 여러 대면 모두) |
+| 영역, 윈도우 | ⌘⇧4, ⌘⇧4 + 스페이스 | 저장된 파일 |
+| 캡처 도구, 화면 녹화 | ⌘⇧5 | 저장된 파일 |
+| Touch Bar | ⌘⇧6 | 저장된 파일 |
+| 클립보드로 찍기 | 위 단축키 + ⌃ | 클립보드 이미지 |
+| 다른 캡처 앱 | 앱마다 다름 | 설정에서 추가한 폴더의 새 이미지와 영상 |
 
-- PNG, JPG, HEIC, and MOV are supported.
-- If you change the save location or the capture shortcuts in macOS, Codru follows along.
-- An original is removed only after its copy is confirmed identical. If anything goes wrong, the original stays.
-- In folders you add yourself, **every** new image or video counts as a screenshot. Don't add a general-purpose folder like Downloads.
+- PNG, JPG, HEIC, MOV를 지원합니다.
+- 스크린샷 저장 위치나 캡처 단축키를 시스템 설정에서 바꾸면 따라갑니다.
+- 원본은 사본의 내용이 똑같은지 확인한 다음에만 지웁니다. 문제가 생기면 원본을 남깁니다.
+- 추가한 폴더에서는 새로 생기는 이미지와 영상을 **모두** 스크린샷으로 챙깁니다. 다운로드 폴더처럼 여러 용도로 쓰는 폴더는 추가하지 마세요.
 
-### How long things stay
+### 보관 기간
 
-| Kind | Default | When time's up |
+| 종류 | 기본값 | 기간이 지나면 |
 | --- | --- | --- |
-| Copied text and links | 24 hours | Deleted |
-| Copied images and files | 24 hours | Codru's copy goes to the Trash |
-| Screenshots | 48 hours | Moved to the Trash |
-| Screen recordings | 24 hours | Moved to the Trash |
+| 복사한 텍스트, 링크 | 24시간 | 삭제 |
+| 복사한 이미지, 파일 | 24시간 | 앱이 가진 사본을 휴지통으로 |
+| 스크린샷 | 48시간 | 휴지통으로 |
+| 화면 녹화 | 24시간 | 휴지통으로 |
 
-You can set each limit from 1 hour to 30 days. A new limit applies to things you keep from then on. Pinned items never expire. If something expires while Codru is closed or your Mac is asleep, it's cleared at the next launch or wake.
+기간은 설정에서 1시간부터 30일까지 바꿀 수 있고, 바꾼 뒤 새로 챙기는 것부터 적용됩니다. 고정한 항목은 비우지 않습니다. 앱이 꺼져 있거나 맥이 잠든 사이 기간이 지난 항목은 다시 켜지거나 깨어날 때 비웁니다.
 
-## Permissions
+## 권한
 
-| Permission | Why | Without it |
+| 권한 | 필요한 이유 | 없으면 |
 | --- | --- | --- |
-| Input Monitoring (optional) | To recognize clipboard screenshots, and for the ⌘C-twice option | Clipboard screenshots are filed as copied images, and the ⌘C-twice option doesn't work |
-| Desktop folder (or wherever screenshots go) | To find and move new screenshots | Only copies and clipboard captures are kept |
+| 입력 모니터링 (선택) | 클립보드로 찍은 스크린샷을 구분하고, "⌘C를 두 번 눌렀을 때만" 방식을 쓰려고 | 클립보드로 찍은 스크린샷이 "복사한 이미지"로 들어가고, 두 번 누르기 방식은 쓸 수 없습니다 |
+| 데스크탑 폴더(스크린샷 저장 위치) | 새 스크린샷을 찾아 옮기려고 | 복사한 것과 클립보드 캡처만 챙깁니다 |
 
-Codru notices copies by watching for clipboard changes, which needs no permission. If you turn on Input Monitoring, it watches keys read-only. Anything other than ⌘C or a capture shortcut is dropped on the spot, never stored or logged.
+복사는 클립보드가 바뀌는 것을 보고 알아채므로 권한이 필요 없습니다. 입력 모니터링을 켜면 키 입력은 읽기 전용으로 확인하고, ⌘C와 캡처 단축키가 아니면 바로 버립니다. 저장하거나 기록하지 않습니다.
 
-## Privacy
+## 개인정보
 
-- There is no networking code. Everything stays on your Mac.
-- Content that password managers mark as concealed or temporary is skipped. **A password copied without that mark looks like any other text and will be saved.** Remove it with ⌘⌫, or switch to "Only when I press ⌘C twice."
-- Copied files are duplicated up to 1 GB each. Folders are not kept.
-- Data lives in `~/Library/Application Support/Codru`, in a folder only your account can read. The files are not encrypted separately.
-- To delete everything, use **Settings → Empty Everything**. Images and files go to the Trash, so empty that too if you want them gone for good.
+- 네트워크를 쓰는 코드가 없습니다. 모든 내용은 이 맥에만 있습니다.
+- 비밀번호 관리자가 숨김이나 임시로 표시한 내용은 챙기지 않습니다. **표시 없이 복사된 비밀번호는 구분할 수 없어 그대로 저장됩니다.** 걱정된다면 보관함에서 ⌘⌫로 바로 비우거나 "⌘C를 두 번 눌렀을 때만"으로 바꾸세요.
+- 복사한 파일은 1GB까지 사본을 만들고, 폴더는 챙기지 않습니다.
+- 저장 위치는 `~/Library/Application Support/Codru`이고, 폴더는 본인 계정만 읽을 수 있습니다. 파일을 따로 암호화하지는 않습니다.
+- 모두 지우려면 **설정 → 전체 비우기**를 누르세요. 이미지와 파일은 휴지통에 남으니 휴지통까지 비워야 완전히 사라집니다.
 
-## Update and uninstall
+## 업데이트와 삭제
 
 ```bash
 git pull && ./install.sh
@@ -121,41 +187,41 @@ git pull && ./install.sh
 ./uninstall.sh
 ```
 
-The uninstaller asks before deleting what you've kept. Press Return to leave it in place.
+삭제할 때 챙겨둔 데이터를 지울지 물어봅니다. 그냥 넘어가면 데이터는 남습니다.
 
-## Troubleshooting
+## 문제 해결
 
-**Input Monitoring is on, but Codru says it's off**
+**입력 모니터링을 켰는데 앱에서는 꺼져 있다고 나와요**
 
-With the default setting, copies and screenshot files are kept without this permission. If you do need it:
+기본 방식에서는 이 권한이 없어도 복사와 스크린샷 파일을 챙깁니다. 권한이 필요하다면 이렇게 하세요.
 
-1. Right-click the menu bar icon, quit Codru, and open it again.
-2. If that doesn't help, go to **System Settings → Privacy & Security → Input Monitoring**, remove Codru with the − button, reopen the app, and allow it again. After an update the switch can look on while still belonging to the previous version.
+1. 메뉴바 아이콘을 오른쪽 클릭해 챙겨를 종료하고 다시 여세요.
+2. 그래도 안 되면 **시스템 설정 → 개인정보 보호 및 보안 → 입력 모니터링**에서 Codru(챙겨)를 − 버튼으로 지우고 앱을 다시 연 뒤 새로 허용하세요. 업데이트하면 스위치는 켜져 보여도 이전 버전의 권한이라 통하지 않을 때가 많습니다.
 
-**I have to grant permission again after every update**
+**업데이트할 때마다 권한을 다시 켜야 해요**
 
-Without a developer certificate, Codru is signed ad hoc, and macOS may treat each new build as a different app. To avoid that, open Keychain Access → Certificate Assistant → Create a Certificate, name it `Codru Local Signing`, and set the type to Code Signing. `install.sh` will use it from then on. To use a different certificate, pass its name in `CODRU_SIGN_IDENTITY`.
+개발자 인증서가 없으면 임시 서명으로 설치되고, 빌드가 바뀔 때마다 macOS가 다른 앱으로 볼 수 있습니다. 키체인 접근 → 인증서 지원 → 인증서 생성에서 이름을 `Codru Local Signing`, 유형을 코드 서명으로 만들어두면 `install.sh`가 그 인증서를 계속 씁니다. 다른 인증서를 쓰려면 `CODRU_SIGN_IDENTITY`에 이름을 넣어 실행하세요.
 
-**Screenshots take a moment to show up**
+**스크린샷이 바로 안 들어와요**
 
-macOS doesn't save the file until the floating thumbnail in the corner goes away. Codru picks it up right after. If nothing arrives, check the screenshot folder under Permissions in Settings.
+화면 구석에 미리보기가 떠 있는 동안에는 macOS가 아직 파일을 저장하지 않습니다. 미리보기가 사라지면 챙깁니다. 계속 안 되면 설정의 "권한"에서 스크린샷 폴더 상태를 확인하세요.
 
-**I can't find the menu bar icon**
+**메뉴바에 아이콘이 안 보여요**
 
-It may be hidden by the notch or by other icons. Press the shortcut, or open Codru again from Applications, and the drawer will appear.
+노치나 다른 아이콘에 가려졌을 수 있습니다. 단축키를 누르거나 응용 프로그램 폴더에서 챙겨를 다시 열면 보관함이 나타납니다.
 
-## Development
+## 개발과 기여
 
 ```bash
-swift build                          # build
-./scripts/test.sh                    # run the tests
-.build/debug/Codru --self-check      # exercise the watchers in a temporary folder
-.build/debug/Codru --demo            # run with made-up data
-./scripts/render-screens.sh          # regenerate the README images
+swift build                          # 빌드
+./scripts/test.sh                    # 테스트
+.build/debug/Codru --self-check      # 임시 폴더로 감시 흐름 점검
+.build/debug/Codru --demo            # 가짜 데이터로 실행
+./scripts/render-screens.sh          # README 이미지 다시 만들기
 ```
 
-The docs are in Korean: [architecture](docs/ARCHITECTURE.md), [decisions](docs/DECISIONS.md), and a [checklist of things to test by hand](docs/MANUAL_TEST.md). Issues and pull requests are welcome in either language. Please use only temporary folders and made-up data in tests.
+구조는 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), 선택한 이유는 [docs/DECISIONS.md](docs/DECISIONS.md), 사람이 직접 확인해야 하는 항목은 [docs/MANUAL_TEST.md](docs/MANUAL_TEST.md)에 있습니다. 이슈와 PR 모두 환영합니다. 테스트에는 임시 폴더와 가짜 데이터만 써주세요.
 
-## License
+## 라이선스
 
 [MIT](LICENSE) © miking38
