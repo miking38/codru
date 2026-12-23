@@ -20,8 +20,8 @@ public struct KeyCombo: Hashable, Codable, Sendable {
         self.modifiers = modifiers.intersection(.all)
     }
 
-    /// ⌥⌘Space
-    public static let openLibrary = KeyCombo(keyCode: 49, modifiers: [.option, .command])
+    /// ⇧⌘Space
+    public static let openLibrary = KeyCombo(keyCode: 49, modifiers: [.shift, .command])
     /// ⌃⌥V. 고른 단축키를 macOS가 쓰고 있을 때 대신 쓴다.
     public static let openLibraryFallback = KeyCombo(keyCode: 9, modifiers: [.control, .option])
 

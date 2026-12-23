@@ -115,7 +115,8 @@ import Testing
         func entry(_ enabled: Bool, _ code: Int, _ mods: Int) -> [String: Any] {
             ["enabled": enabled, "value": ["parameters": [65535, code, mods], "type": "standard"]]
         }
-        let open = KeyCombo.openLibrary
+        #expect(!SystemShortcuts.uses(.openLibrary, in: nil))   // 기본 단축키는 macOS와 겹치지 않는다
+        let open = KeyCombo(keyCode: 49, modifiers: [.option, .command])
         #expect(SystemShortcuts.uses(open, in: nil))   // 바꾼 적이 없으면 기본으로 켜져 있다
         #expect(SystemShortcuts.uses(open, in: ["65": entry(true, 49, 1_572_864)]))
         #expect(!SystemShortcuts.uses(open, in: ["65": entry(false, 49, 1_572_864)]))

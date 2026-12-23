@@ -47,7 +47,7 @@ The script checks your tools, builds and signs the app, and puts it in Applicati
 | --- | --- |
 | Keep something | Copy as usual, with ⌘C or a Copy menu |
 | Keep only what you pick | Choose "Only when I press ⌘C twice" in Settings, then press ⌘C twice within 0.4 seconds (adjustable) |
-| Open the drawer | Click the drawer icon in the menu bar, or press ⌥⌘Space (you can change it; see the note below) |
+| Open the drawer | Click the drawer icon in the menu bar, or press ⇧⌘Space (you can change it) |
 | Copy an item again | Click it, or press ↩ |
 | Copy by position | With the drawer open, press 1 to 9 (each item shows its number) |
 | Preview | Space |
@@ -60,9 +60,6 @@ The script checks your tools, builds and signs the app, and puts it in Applicati
 | Remove | ⌘⌫ |
 | Settings | ⌘, |
 | Close | esc |
-
-> [!NOTE]
-> macOS uses ⌥⌘Space for "Show Finder search window." To let Codru have it, turn that item off in **System Settings → Keyboard → Keyboard Shortcuts → Spotlight**. Until you do, ⌃⌥V opens the drawer, or you can pick another shortcut in Codru's settings.
 
 Addresses copied without `https://`, such as `www.example.com` or `example.com/news`, count as links too. When you copy a sentence, it stays whole in the Text tab, and any address in it that starts with `https://` or `www.` is also added to Links (up to 20 at a time).
 
