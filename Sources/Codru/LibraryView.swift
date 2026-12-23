@@ -87,6 +87,7 @@ struct LibraryView: View {
 
     @ViewBuilder private var content: some View {
         let items = model.visible
+        let numbers = model.searchFocused ? [:] : Dictionary(uniqueKeysWithValues: zip(items.prefix(9).map(\.id), 1...))
         if items.isEmpty {
             EmptyShelf(searching: !model.query.isEmpty, shelf: model.shelf, everyCopy: model.settings.savesEveryCopy)
         } else {
@@ -95,16 +96,16 @@ struct LibraryView: View {
                     if model.shelf == .images {
                         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: LibraryModel.columns),
                                   spacing: 10) {
-                            ForEach(items) { ImageTile(item: $0, model: model).id($0.id) }
+                            ForEach(items) { ImageTile(item: $0, number: numbers[$0.id], model: model).id($0.id) }
                         }
                         .padding(.horizontal, 12).padding(.vertical, 4)
                     } else {
                         LazyVStack(spacing: 6) {
                             ForEach(items) { item in
                                 if let link = item.link {
-                                    LinkRow(item: item, link: link, model: model).id(item.id)
+                                    LinkRow(item: item, link: link, number: numbers[item.id], model: model).id(item.id)
                                 } else {
-                                    TextRow(item: item, model: model).id(item.id)
+                                    TextRow(item: item, number: numbers[item.id], model: model).id(item.id)
                                 }
                             }
                         }
@@ -125,7 +126,7 @@ struct LibraryView: View {
                 .frame(width: 30, height: 15)
                 .accessibilityHidden(true)
             HStack {
-                (Text(L("스페이스", "Space")).bold() + Text(L(" 크게 보기   ", " Preview   ")) + Text("↩").bold() + Text(L(" 복사", " Copy")))
+                (Text("1–9").bold() + Text(L(" 복사   ", " Copy   ")) + Text(L("스페이스", "Space")).bold() + Text(L(" 크게 보기", " Preview")))
                     .font(.caption)
                     .foregroundStyle(.white.opacity(0.85))
                 Spacer()
@@ -282,9 +283,6 @@ private struct RowActions: View {
 
     var body: some View {
         HStack(spacing: 2) {
-            if item.kind == .link {
-                button("arrow.up.right.square", L("링크 열기 (⌘O)", "Open link (⌘O)")) { model.openLink(item) }
-            }
             button(item.pinned ? "pin.slash" : "pin", item.pinned ? L("고정 풀기 (⌘P)", "Unpin (⌘P)") : L("고정 (⌘P)", "Pin (⌘P)")) {
                 model.togglePin(item)
             }
@@ -309,6 +307,39 @@ private struct RowActions: View {
     }
 }
 
+/// 링크 줄 오른쪽에 늘 보이는 열기 버튼
+private struct OpenButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "arrow.up.right")
+                .font(.system(size: 12, weight: .semibold))
+                .frame(width: 30, height: 30)
+                .background(Theme.inside, in: RoundedRectangle(cornerRadius: 7))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(Theme.accent)
+        .help(L("브라우저에서 열기 (⌘O, ⌘ 클릭)", "Open in browser (⌘O or ⌘-click)"))
+        .accessibilityLabel(L("링크 열기", "Open link"))
+    }
+}
+
+/// 누르면 그 항목이 복사되는 숫자 키
+private struct KeyCap: View {
+    let number: Int
+
+    var body: some View {
+        Text("\(number)")
+            .font(.system(size: 11, weight: .semibold)).monospacedDigit()
+            .foregroundStyle(Theme.accent)
+            .frame(width: 18, height: 18)
+            .background(Theme.inside, in: RoundedRectangle(cornerRadius: 4))
+            .accessibilityHidden(true)
+    }
+}
+
 private struct ItemChrome: ViewModifier {
     let item: Item
     @ObservedObject var model: LibraryModel
@@ -323,28 +354,40 @@ private struct ItemChrome: ViewModifier {
                 .strokeBorder(isSelected ? Theme.accent : Theme.line, lineWidth: isSelected ? 2 : 1))
             .overlay(ItemInteraction(item: item, model: model))
             .overlay(alignment: actionAlignment) {
-                if hovering { RowActions(item: item, model: model).padding(5) }
+                if hovering {
+                    RowActions(item: item, model: model).padding(5).padding(.trailing, item.kind == .link ? 38 : 0)
+                }
+            }
+            .overlay(alignment: .trailing) {
+                if item.kind == .link { OpenButton { model.openLink(item) }.padding(.trailing, 8) }
             }
             .onHover { hovering = $0 }
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
             .accessibilityAction { model.copy(item) }
+            .accessibilityAction(named: Text(item.kind == .link ? L("링크 열기", "Open link") : L("크게 보기", "Preview"))) {
+                if item.kind == .link { model.openLink(item) } else { model.preview(item) }
+            }
     }
 }
 
 private struct TextRow: View {
     let item: Item
+    let number: Int?
     @ObservedObject var model: LibraryModel
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
-            if item.kind == .file {
-                Thumbnail(item: item, url: model.store.url(for: item)).frame(width: 32, height: 32)
-            } else {
+            if let number {
+                KeyCap(number: number)
+            } else if item.kind != .file {
                 Image(systemName: item.kind.symbol)
                     .font(.system(size: 12))
                     .foregroundStyle(Theme.accent)
-                    .frame(width: 16, height: 18)
+                    .frame(width: 18, height: 18)
+            }
+            if item.kind == .file {
+                Thumbnail(item: item, url: model.store.url(for: item)).frame(width: 32, height: 32)
             }
             VStack(alignment: .leading, spacing: 4) {
                 Text(preview)
@@ -376,16 +419,19 @@ private struct TextRow: View {
 private struct LinkRow: View {
     let item: Item
     let link: LinkInfo
+    let number: Int?
     @ObservedObject var model: LibraryModel
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
-            Text(title.prefix(1).uppercased())
-                .font(.system(size: 13, weight: .bold))
-                .foregroundStyle(Theme.accent)
-                .frame(width: 28, height: 28)
-                .background(Theme.inside, in: RoundedRectangle(cornerRadius: 6))
-                .accessibilityHidden(true)
+            if let number {
+                KeyCap(number: number)
+            } else {
+                Image(systemName: item.kind.symbol)
+                    .font(.system(size: 12))
+                    .foregroundStyle(Theme.accent)
+                    .frame(width: 18, height: 18)
+            }
             VStack(alignment: .leading, spacing: 3) {
                 Text(title).fontWeight(.semibold).lineLimit(1).truncationMode(.middle)
                 if !detail.isEmpty {
@@ -400,7 +446,7 @@ private struct LinkRow: View {
                 }
                 .font(.caption)
             }
-            Spacer(minLength: 0)
+            Spacer(minLength: 34)   // 열기 버튼 자리
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -415,6 +461,7 @@ private struct LinkRow: View {
 
 private struct ImageTile: View {
     let item: Item
+    let number: Int?
     @ObservedObject var model: LibraryModel
 
     var body: some View {
@@ -436,9 +483,10 @@ private struct ImageTile: View {
                 Image(systemName: item.kind.symbol).imageScale(.small).foregroundStyle(Theme.faint)
                 RemainingLabel(item: item, now: model.now, compact: true).lineLimit(1)
                 Spacer(minLength: 0)
+                if let number { KeyCap(number: number) }
             }
             .font(.caption)
-            .padding(.horizontal, 7)
+            .padding(.leading, 7).padding(.trailing, 4)
             .frame(height: 24)
         }
         .background(Theme.card)

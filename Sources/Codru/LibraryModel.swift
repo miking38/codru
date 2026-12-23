@@ -24,6 +24,7 @@ final class LibraryModel: ObservableObject {
     @Published var systemFolder = CaptureCoordinator.currentSystemFolder()
     @Published var unreadable: Set<URL> = []
     @Published var shortcutTaken = false
+    @Published var shortcutUsedBySystem = false
 
     var notify: (Notice) -> Void = { _ in }
     var close: () -> Void = {}
@@ -173,13 +174,21 @@ final class LibraryModel: ObservableObject {
         let flags = event.modifierFlags.intersection([.command, .shift, .option, .control])
         if let editor = event.window?.firstResponder as? NSTextView, editor.hasMarkedText() { return false }
 
+        let digit = KeyCombo.digit(for: event.keyCode)
+        if flags == .command, let digit {
+            if shelves.indices.contains(digit - 1) { shelf = shelves[digit - 1] }
+            return true
+        }
+        // 검색어를 쓰는 중이 아니면 숫자로 위에서부터 그 순서의 항목을 복사한다.
+        if flags.isEmpty, let digit, !searchFocused {
+            let list = visible
+            if list.indices.contains(digit - 1) { copy(list[digit - 1]) }
+            return true
+        }
+
         if flags == .command {
             // 한글 자판에서도 동작하도록 키 위치로 본다.
             switch event.keyCode {
-            case 18, 19, 20, 21, 23:
-                // 숫자 5의 키 번호만 이어지지 않는다.
-                let index = event.keyCode == 23 ? 4 : Int(event.keyCode) - 18
-                if shelves.indices.contains(index) { shelf = shelves[index] }
             case 31: if let selected { openLink(selected) }
             case 3: searchFocused = true
             case 35: if let selected { togglePin(selected) }

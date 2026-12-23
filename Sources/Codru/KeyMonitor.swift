@@ -14,11 +14,15 @@ final class KeyMonitor {
 
     var isRunning: Bool { tap.map { CGEvent.tapIsEnabled(tap: $0) } ?? false }
 
-    func reloadShortcuts() {
+    /// 시스템 설정의 단축키 목록
+    static func systemHotKeys() -> [String: Any]? {
         let domain = "com.apple.symbolichotkeys" as CFString
         CFPreferencesAppSynchronize(domain)
-        let value = CFPreferencesCopyAppValue("AppleSymbolicHotKeys" as CFString, domain) as? [String: Any]
-        let updated = CaptureShortcuts.combos(from: value)
+        return CFPreferencesCopyAppValue("AppleSymbolicHotKeys" as CFString, domain) as? [String: Any]
+    }
+
+    func reloadShortcuts(_ hotKeys: [String: Any]?) {
+        let updated = CaptureShortcuts.combos(from: hotKeys)
         lock.withLock { combos = updated }
     }
 

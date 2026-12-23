@@ -47,18 +47,22 @@ The script checks your tools, builds and signs the app, and puts it in Applicati
 | --- | --- |
 | Keep something | Copy as usual, with ⌘C or a Copy menu |
 | Keep only what you pick | Choose "Only when I press ⌘C twice" in Settings, then press ⌘C twice within 0.4 seconds (adjustable) |
-| Open the drawer | Click the drawer icon in the menu bar, or press ⌃⌥V (you can change it) |
+| Open the drawer | Click the drawer icon in the menu bar, or press ⌥⌘Space (you can change it; see the note below) |
 | Copy an item again | Click it, or press ↩ |
+| Copy by position | With the drawer open, press 1 to 9 (each item shows its number) |
 | Preview | Space |
 | Move around | Arrow keys |
 | Switch tabs | ⇥, or ⌘1 to ⌘5 |
-| Open a link | ⌘O |
+| Open a link | Click its arrow button, ⌘-click it, or press ⌘O |
 | Search | ⌘F |
 | Pin or unpin | ⌘P |
 | Keep 24 more hours | ⌘E |
 | Remove | ⌘⌫ |
 | Settings | ⌘, |
 | Close | esc |
+
+> [!NOTE]
+> macOS uses ⌥⌘Space for "Show Finder search window." To let Codru have it, turn that item off in **System Settings → Keyboard → Keyboard Shortcuts → Spotlight**. Until you do, ⌃⌥V opens the drawer, or you can pick another shortcut in Codru's settings.
 
 Addresses copied without `https://`, such as `www.example.com` or `example.com/news`, count as links too. When you copy a sentence, it stays whole in the Text tab, and any address in it that starts with `https://` or `www.` is also added to Links (up to 20 at a time).
 
@@ -141,7 +145,7 @@ macOS doesn't save the file until the floating thumbnail in the corner goes away
 
 **I can't find the menu bar icon**
 
-It may be hidden by the notch or by other icons. Press ⌃⌥V, or open Codru again from Applications, and the drawer will appear.
+It may be hidden by the notch or by other icons. Press the shortcut, or open Codru again from Applications, and the drawer will appear.
 
 ## Development
 

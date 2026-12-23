@@ -103,6 +103,27 @@ import Testing
         #expect(combos.contains(KeyCombo(keyCode: 21, modifiers: [.command, .shift, .control])))
     }
 
+    @Test func 숫자_키를_순서대로_읽는다() {
+        #expect([18, 19, 20, 21, 23, 22, 26, 28, 25].map { KeyCombo.digit(for: $0) } == Array(1...9))
+        #expect(KeyCombo.digit(for: 83) == 1)
+        #expect(KeyCombo.digit(for: 92) == 9)
+        #expect(KeyCombo.digit(for: 29) == nil)   // 0
+        #expect(KeyCombo.digit(for: 8) == nil)
+    }
+
+    @Test func macOS가_쓰는_단축키인지_알아낸다() {
+        func entry(_ enabled: Bool, _ code: Int, _ mods: Int) -> [String: Any] {
+            ["enabled": enabled, "value": ["parameters": [65535, code, mods], "type": "standard"]]
+        }
+        let open = KeyCombo.openLibrary
+        #expect(SystemShortcuts.uses(open, in: nil))   // 바꾼 적이 없으면 기본으로 켜져 있다
+        #expect(SystemShortcuts.uses(open, in: ["65": entry(true, 49, 1_572_864)]))
+        #expect(!SystemShortcuts.uses(open, in: ["65": entry(false, 49, 1_572_864)]))
+        #expect(!SystemShortcuts.uses(open, in: ["65": entry(true, 3, 1_572_864)]))
+        #expect(SystemShortcuts.uses(open, in: ["65": entry(false, 49, 1_572_864), "99": entry(true, 49, 1_572_864)]))
+        #expect(!SystemShortcuts.uses(.openLibraryFallback, in: nil))
+    }
+
     @Test func 캡처_단축키_뒤에만_클립보드를_본다() {
         var watch = CaptureClipboardWatch()
         #expect({ watch.sample(count: 9, at: 0) }() == .idle)

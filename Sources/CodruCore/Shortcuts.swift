@@ -20,8 +20,40 @@ public struct KeyCombo: Hashable, Codable, Sendable {
         self.modifiers = modifiers.intersection(.all)
     }
 
-    /// ⌃⌥V
-    public static let openLibrary = KeyCombo(keyCode: 9, modifiers: [.control, .option])
+    /// ⌥⌘Space
+    public static let openLibrary = KeyCombo(keyCode: 49, modifiers: [.option, .command])
+    /// ⌃⌥V. 고른 단축키를 macOS가 쓰고 있을 때 대신 쓴다.
+    public static let openLibraryFallback = KeyCombo(keyCode: 9, modifiers: [.control, .option])
+
+    /// 숫자 키 1~9. 글자판 위와 숫자 패드 모두
+    public static func digit(for keyCode: UInt16) -> Int? {
+        let row: [UInt16] = [18, 19, 20, 21, 23, 22, 26, 28, 25], pad: [UInt16] = [83, 84, 85, 86, 87, 88, 89, 91, 92]
+        return (row.firstIndex(of: keyCode) ?? pad.firstIndex(of: keyCode)).map { $0 + 1 }
+    }
+}
+
+/// com.apple.symbolichotkeys에서 켜져 있는 시스템 단축키를 찾는다.
+public enum SystemShortcuts {
+    /// 목록에 없으면 켜진 것으로 보는 기본값. 64: Spotlight 검색, 65: Finder 검색 윈도우
+    private static let defaults: [String: KeyCombo] = [
+        "64": KeyCombo(keyCode: 49, modifiers: .command),
+        "65": KeyCombo(keyCode: 49, modifiers: [.option, .command]),
+    ]
+
+    public static func uses(_ combo: KeyCombo, in hotKeys: [String: Any]?) -> Bool {
+        if defaults.contains(where: { hotKeys?[$0.key] == nil && $0.value == combo }) { return true }
+        return (hotKeys ?? [:]).contains { id, value in
+            guard let entry = value as? [String: Any], (entry["enabled"] as? NSNumber)?.boolValue == true else { return false }
+            return parse(entry) ?? defaults[id] == combo
+        }
+    }
+
+    static func parse(_ entry: [String: Any]) -> KeyCombo? {
+        let parameters = (entry["value"] as? [String: Any])?["parameters"] as? [Any]
+        let numbers = parameters?.compactMap { ($0 as? NSNumber)?.int64Value } ?? []
+        guard numbers.count >= 3, (0..<0xFFFF).contains(numbers[1]) else { return nil }
+        return KeyCombo(keyCode: UInt16(numbers[1]), modifiers: KeyModifiers(rawValue: UInt64(bitPattern: numbers[2])))
+    }
 }
 
 /// 시스템 설정의 캡처 단축키(com.apple.symbolichotkeys)를 읽는다.
@@ -45,14 +77,7 @@ public enum CaptureShortcuts {
                 continue
             }
             if let enabled = entry["enabled"] as? NSNumber, !enabled.boolValue { continue }
-            let value = entry["value"] as? [String: Any]
-            let numbers = (value?["parameters"] as? [Any])?.compactMap { ($0 as? NSNumber)?.int64Value }
-            if let numbers, numbers.count >= 3, (0..<0xFFFF).contains(numbers[1]) {
-                result.insert(KeyCombo(keyCode: UInt16(numbers[1]),
-                                       modifiers: KeyModifiers(rawValue: UInt64(bitPattern: numbers[2]))))
-            } else {
-                result.insert(fallback)
-            }
+            result.insert(SystemShortcuts.parse(entry) ?? fallback)
         }
         return result
     }

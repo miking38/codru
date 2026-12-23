@@ -16,6 +16,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var captures: CaptureCoordinator!
     private var library: LibraryPanel!
     private var hotkey: Hotkey!
+    private var fallbackHotkey: Hotkey!
     private var statusItem: NSStatusItem!
     private var windows: [String: NSWindow] = [:]
     private var timer: Timer?
@@ -55,10 +56,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         hotkey = Hotkey()
         hotkey.action = { [weak self] in self?.toggleLibrary() }
-        settings.$openShortcut.sink { [weak self] combo in
-            guard let self else { return }
-            model.shortcutTaken = !hotkey.register(combo)
-        }.store(in: &bag)
+        fallbackHotkey = Hotkey()
+        fallbackHotkey.action = hotkey.action
+        settings.$openShortcut.sink { [weak self] combo in self?.registerShortcut(combo, KeyMonitor.systemHotKeys()) }
+            .store(in: &bag)
 
         if !isDemo { try? store.collectLinksFromOlderTexts() }
         store.onChange = { [weak self] in
@@ -117,12 +118,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var lastSweep = Date.distantPast
 
     private func maintain() {
-        keys.reloadShortcuts()
+        let hotKeys = KeyMonitor.systemHotKeys()
+        keys.reloadShortcuts(hotKeys)
+        // 시스템 설정에서 겹치는 단축키를 끄거나 켜면 따라간다.
+        if SystemShortcuts.uses(settings.openShortcut, in: hotKeys) != model.shortcutUsedBySystem {
+            registerShortcut(settings.openShortcut, hotKeys)
+        }
         let allowed = keys.start()
         if model.keysAllowed != allowed { model.keysAllowed = allowed }
         let denied = Permissions.pasteboardDenied
         if model.pasteboardDenied != denied { model.pasteboardDenied = denied }
         if Date().timeIntervalSince(lastSweep) >= 60 { sweep() }
+    }
+
+    /// macOS가 이미 쓰는 조합이면 앱까지 오지 않을 수 있어 ⌃⌥V도 함께 받는다.
+    private func registerShortcut(_ combo: KeyCombo, _ hotKeys: [String: Any]?) {
+        model.shortcutTaken = !hotkey.register(combo)
+        model.shortcutUsedBySystem = SystemShortcuts.uses(combo, in: hotKeys)
+        if model.shortcutUsedBySystem { fallbackHotkey.register(.openLibraryFallback) } else { fallbackHotkey.unregister() }
     }
 
     private func sweep() {

@@ -38,7 +38,12 @@ struct SettingsView: View {
 
             Section(L("단축키", "Shortcuts")) {
                 LabeledContent(L("보관함 열기", "Open the drawer")) { ShortcutRecorder(combo: $settings.openShortcut) }
-                if model.shortcutTaken {
+                if model.shortcutUsedBySystem {
+                    note(L("macOS가 \(settings.openShortcut.label)를 쓰고 있어요. 키보드 단축키 설정에서 그 항목을 꺼주세요(⌥⌘Space는 Spotlight의 \"Finder 검색 윈도우 보기\"). 그동안은 \(KeyCombo.openLibraryFallback.label)로 열 수 있어요.",
+                           "macOS already uses \(settings.openShortcut.label). Turn that item off in Keyboard Shortcuts (⌥⌘Space is \"Show Finder search window\" under Spotlight). Until then, \(KeyCombo.openLibraryFallback.label) works too."),
+                         warning: true)
+                    Button(L("키보드 설정 열기", "Open Keyboard Settings"), action: Permissions.openKeyboardSettings)
+                } else if model.shortcutTaken {
                     note(L("다른 앱이 쓰는 단축키예요. 다른 조합을 골라주세요.", "Another app uses this shortcut. Pick a different one."), warning: true)
                 }
             }

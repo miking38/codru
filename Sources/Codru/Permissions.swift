@@ -12,6 +12,10 @@ enum Permissions {
     static func openFolderSettings() { open("Privacy_FilesAndFolders") }
     static func openPasteboardSettings() { open("Privacy_Pasteboard") }
 
+    static func openKeyboardSettings() {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.Keyboard-Settings.extension") { NSWorkspace.shared.open(url) }
+    }
+
     private static func open(_ pane: String) {
         if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?\(pane)") {
             NSWorkspace.shared.open(url)

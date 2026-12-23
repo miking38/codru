@@ -29,7 +29,7 @@ struct ItemInteraction: NSViewRepresentable {
         override func mouseUp(with event: NSEvent) {
             guard downEvent != nil, let item, bounds.contains(convert(event.locationInWindow, from: nil)) else { return }
             downEvent = nil
-            model?.copy(item)
+            if event.modifierFlags.contains(.command), item.kind == .link { model?.openLink(item) } else { model?.copy(item) }
         }
 
         override func mouseDragged(with event: NSEvent) {
