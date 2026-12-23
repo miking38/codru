@@ -119,4 +119,21 @@ import UniformTypeIdentifiers
         try png().write(to: folder.appendingPathComponent("Screenshot 2.png"))
         #expect(try settled(scanner) == ["Screenshot 2.png"])
     }
+
+    @Test func 저장_위치가_바뀐_직후의_캡처를_놓치지_않는다() throws {
+        let old = try box.write(png(1), "Screenshot 1.png", capture: true)
+        try FileManager.default.setAttributes([.creationDate: start.addingTimeInterval(-60)], ofItemAtPath: old.path)
+        _ = try box.write(png(2), "Screenshot 2.png", capture: true)
+        let scanner = FolderScanner(folder: box.desktop, since: start)
+        scanner.startWithoutBaseline()
+        #expect(try settled(scanner) == ["Screenshot 2.png"])
+    }
+
+    @Test func 가져오다_바뀐_파일은_다시_시도할_수_있다() throws {
+        let scanner = try scanner()
+        let url = try box.write(png(), "Screenshot 1.png", capture: true)
+        #expect(try settled(scanner).count == 1)
+        scanner.retry(url)
+        #expect(try settled(scanner, from: Date().addingTimeInterval(5)).count == 1)
+    }
 }

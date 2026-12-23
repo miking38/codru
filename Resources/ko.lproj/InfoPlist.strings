@@ -1,0 +1,7 @@
+"CFBundleDisplayName" = "챙겨";
+"CFBundleName" = "챙겨";
+"NSDesktopFolderUsageDescription" = "바탕화면에 새로 생긴 스크린샷을 찾아 챙겨요.";
+"NSDocumentsFolderUsageDescription" = "이 폴더에 새로 생긴 스크린샷이나 복사한 파일을 챙겨요.";
+"NSDownloadsFolderUsageDescription" = "이 폴더에 새로 생긴 스크린샷이나 복사한 파일을 챙겨요.";
+"NSRemovableVolumesUsageDescription" = "이 폴더에 새로 생긴 스크린샷이나 복사한 파일을 챙겨요.";
+"NSNetworkVolumesUsageDescription" = "이 폴더에 새로 생긴 스크린샷이나 복사한 파일을 챙겨요.";

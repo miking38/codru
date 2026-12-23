@@ -126,6 +126,18 @@ import Testing
         #expect(exists(original))
     }
 
+    @Test func 원본을_지울_수_없으면_챙기고_알린다() throws {
+        let original = try box.write(png(), "Screenshot 1.png")
+        let store = try box.store()
+        try FileManager.default.setAttributes([.posixPermissions: 0o500], ofItemAtPath: box.desktop.path)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: box.desktop.path) }
+        var kept = false
+        try store.importCapture(original, kind: .screenshot, removeOriginal: true) { kept = true }
+        #expect(kept)
+        #expect(exists(original))
+        #expect(store.items.count == 1)
+    }
+
     @Test func 저장_폴더에_쓸_수_없으면_원본을_남긴다() throws {
         let original = try box.write(png(), "Screenshot 1.png")
         let store = try box.store()

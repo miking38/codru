@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key><string>en</string>
+	<key>CFBundleDisplayName</key><string>Codru</string>
+	<key>CFBundleExecutable</key><string>Codru</string>
+	<key>CFBundleIconFile</key><string>AppIcon</string>
+	<key>CFBundleIdentifier</key><string>com.miking38.codru</string>
+	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+	<key>CFBundleLocalizations</key><array><string>en</string><string>ko</string></array>
+	<key>CFBundleName</key><string>Codru</string>
+	<key>CFBundlePackageType</key><string>APPL</string>
+	<key>CFBundleShortVersionString</key><string>1.0.0</string>
+	<key>CFBundleVersion</key><string>1</string>
+	<key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
+	<key>LSHasLocalizedDisplayName</key><true/>
+	<key>LSMinimumSystemVersion</key><string>14.0</string>
+	<key>LSUIElement</key><true/>
+	<key>NSHighResolutionCapable</key><true/>
+	<key>NSHumanReadableCopyright</key><string>© 2026 miking38. MIT License.</string>
+	<key>NSDesktopFolderUsageDescription</key><string>Codru looks for new screenshots on your Desktop.</string>
+	<key>NSDocumentsFolderUsageDescription</key><string>Codru looks for new screenshots in this folder, or keeps a file you copied.</string>
+	<key>NSDownloadsFolderUsageDescription</key><string>Codru looks for new screenshots in this folder, or keeps a file you copied.</string>
+	<key>NSRemovableVolumesUsageDescription</key><string>Codru looks for new screenshots in this folder, or keeps a file you copied.</string>
+	<key>NSNetworkVolumesUsageDescription</key><string>Codru looks for new screenshots in this folder, or keeps a file you copied.</string>
+</dict>
+</plist>

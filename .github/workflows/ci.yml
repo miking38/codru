@@ -1,0 +1,21 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test
+        run: ./scripts/test.sh
+      - name: Self-check
+        run: .build/debug/Codru --self-check
+      - name: Build app
+        run: ./scripts/build-app.sh
+      - name: Render demo screens
+        run: ./scripts/render-screens.sh

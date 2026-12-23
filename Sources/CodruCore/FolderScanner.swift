@@ -15,8 +15,9 @@ public final class FolderScanner {
     }
 
     private let settle: TimeInterval
-    private var since: Date
+    private let since: Date
     private var known: Set<UInt64>?
+    /// 파일 이름 → 생성일
     private var handled: [String: Date] = [:]
     private var pending: [UInt64: Pending] = [:]
 
@@ -47,6 +48,15 @@ public final class FolderScanner {
         known = Set(try list().map(\.1.inode))
     }
 
+    /// 앱이 켜진 채 저장 위치가 바뀐 경우. 생성일이 `since` 뒤인 파일은 이미 있어도 새 캡처로 본다.
+    public func startWithoutBaseline() { known = known ?? [] }
+
+    /// 가져오는 사이 원본이 바뀌었을 때 다시 후보로 올린다.
+    public func retry(_ url: URL) {
+        handled[url.lastPathComponent] = nil
+        if let state = FileState(url) { known?.remove(state.inode) }
+    }
+
     public func scan(now: Date) throws -> [URL] {
         guard var known else {
             try takeBaseline()
@@ -73,7 +83,7 @@ public final class FolderScanner {
             if now.timeIntervalSince(entry.stableSince) >= settle, CaptureFiles.isComplete(url) {
                 pending[state.inode] = nil
                 known.insert(state.inode)
-                handled[url.path] = state.created
+                handled[url.lastPathComponent] = state.created
                 ready.append((url, state.created))
             }
         }
@@ -83,7 +93,7 @@ public final class FolderScanner {
 
     private func isCandidate(_ url: URL, _ state: FileState) -> Bool {
         guard state.created >= since, CaptureFiles.kind(of: url) != nil,
-              handled[url.path] != state.created, !CaptureFiles.isOwnCopy(url) else { return false }
+              handled[url.lastPathComponent] != state.created, !CaptureFiles.isOwnCopy(url) else { return false }
         return acceptsAll || CaptureFiles.isSystemCapture(url, customPrefix: customPrefix)
     }
 }

@@ -157,13 +157,15 @@ public final class ItemStore: @unchecked Sendable {
 
     /// 새 캡처 파일을 가져온다. 옮기기라면 사본 등록이 끝나고 원본이 그대로일 때만 원본을 지운다.
     @discardableResult
-    public func importCapture(_ source: URL, kind: ItemKind, removeOriginal: Bool, now: Date = Date()) throws -> Item {
+    public func importCapture(_ source: URL, kind: ItemKind, removeOriginal: Bool, now: Date = Date(),
+                              onOriginalKept: () -> Void = {}) throws -> Item {
         let before = FileState(source)
         let item = try addFile(source, kind: kind, from: .captureFile, now: now)
         if removeOriginal {
-            guard let before, FileState(source) == before,
-                  FileState(url(for: item))?.size == before.size else { throw StoreError.sourceChanged }
-            try fm.removeItem(at: source)
+            if let before, FileState(source) == before, FileState(url(for: item))?.size == before.size,
+               (try? fm.removeItem(at: source)) != nil { return item }
+            // 이미 챙겼으니 실패는 아니다. 원본이 남았다는 것만 알린다.
+            onOriginalKept()
         }
         return item
     }
