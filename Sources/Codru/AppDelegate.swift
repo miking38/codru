@@ -19,6 +19,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem!
     private var windows: [String: NSWindow] = [:]
     private var timer: Timer?
+    private var activity: NSObjectProtocol?
     private var bag = Set<AnyCancellable>()
     /// 글자 인식을 맡긴 항목. recognition 큐가 아니라 메인에서만 쓴다.
     private var recognizing = Set<UUID>()
@@ -76,6 +77,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             // 값이 바뀐 다음에 읽는다.
             DispatchQueue.main.async { self?.applySettings() }
         }.store(in: &bag)
+
+        // 창이 없어도 늦춰지거나(App Nap) 자동으로 종료되지 않게 한다. 맥이 잠드는 것은 막지 않는다.
+        activity = ProcessInfo.processInfo.beginActivity(
+            options: [.userInitiatedAllowingIdleSystemSleep, .automaticTerminationDisabled],
+            reason: "Watching for ⌘C ⌘C and new screenshots")
 
         applySettings()
         maintain()

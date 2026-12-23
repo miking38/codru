@@ -17,6 +17,8 @@
 	<key>LSHasLocalizedDisplayName</key><true/>
 	<key>LSMinimumSystemVersion</key><string>14.0</string>
 	<key>LSUIElement</key><true/>
+	<key>NSSupportsAutomaticTermination</key><false/>
+	<key>NSSupportsSuddenTermination</key><false/>
 	<key>NSHighResolutionCapable</key><true/>
 	<key>NSHumanReadableCopyright</key><string>© 2026 miking38. MIT License.</string>
 	<key>NSDesktopFolderUsageDescription</key><string>Codru looks for new screenshots on your Desktop.</string>
