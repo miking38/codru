@@ -1,0 +1,15 @@
+.DS_Store
+.build/
+build/
+.swiftpm/
+*.xcodeproj/
+DerivedData/
+# 인증서와 개인 정보
+*.p12
+*.cer
+*.pem
+*.key
+*.mobileprovision
+.env
+.env.*
+.claude/settings.local.json

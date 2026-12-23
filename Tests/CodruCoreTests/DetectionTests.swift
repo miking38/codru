@@ -1,0 +1,174 @@
+import AppKit
+import Testing
+@testable import CodruCore
+
+@Suite struct DoubleTapTests {
+    @Test func 간격_안의_두_번만_인정한다() {
+        var detector = DoubleTapDetector(interval: 0.4)
+        #expect({ detector.press(at: 10) }() == false)
+        #expect({ detector.press(at: 10.35) }() == true)
+        #expect({ detector.press(at: 20) }() == false)
+        #expect({ detector.press(at: 20.5) }() == false)
+        #expect({ detector.press(at: 20.8) }() == true)
+    }
+
+    @Test func 세_번째는_새로_센다() {
+        var detector = DoubleTapDetector(interval: 0.4)
+        #expect({ detector.press(at: 1) }() == false)
+        #expect({ detector.press(at: 1.2) }() == true)
+        #expect({ detector.press(at: 1.4) }() == false)
+        #expect({ detector.press(at: 1.6) }() == true)
+    }
+
+    @Test func 간격을_바꿀_수_있다() {
+        var detector = DoubleTapDetector(interval: 0.4)
+        detector.interval = 0.2
+        #expect({ detector.press(at: 1) }() == false)
+        #expect({ detector.press(at: 1.3) }() == false)
+    }
+}
+
+@Suite struct SettlerTests {
+    @Test func 두_번째_복사가_반영되고_잠잠해지면_읽는다() {
+        var settler = ClipboardSettler(firstCount: 5, secondCount: 6, start: 0)
+        #expect({ settler.sample(count: 6, at: 0.03) }() == .wait)
+        #expect({ settler.sample(count: 7, at: 0.10) }() == .wait)
+        #expect({ settler.sample(count: 8, at: 0.15) }() == .wait)
+        #expect({ settler.sample(count: 8, at: 0.20) }() == .wait)
+        #expect({ settler.sample(count: 8, at: 0.24) }() == .read)
+    }
+
+    @Test func 복사된_것이_없으면_예전_내용을_읽지_않는다() {
+        var settler = ClipboardSettler(firstCount: 5, secondCount: 5, start: 0)
+        #expect({ settler.sample(count: 5, at: 1) }() == .wait)
+        #expect({ settler.sample(count: 5, at: 1.5) }() == .giveUp)
+    }
+
+    @Test func 두_번째_복사를_무시하는_앱이면_첫_복사를_읽는다() {
+        var settler = ClipboardSettler(firstCount: 5, secondCount: 6, start: 0)
+        #expect({ settler.sample(count: 6, at: 1.5) }() == .read)
+    }
+}
+
+@Suite struct ShortcutTests {
+    let combos = CaptureShortcuts.combos(from: nil)
+
+    func classify(_ code: UInt16, _ mods: KeyModifiers, _ char: String?, repeating: Bool = false) -> KeyClassifier.Action? {
+        KeyClassifier.classify(keyCode: code, modifiers: mods, character: char, isRepeat: repeating, captureCombos: combos)
+    }
+
+    @Test func 필요한_키만_통과한다() {
+        #expect(classify(8, .command, "c") == .copy)
+        #expect(classify(8, .command, "ㅊ") == .copy)
+        #expect(classify(34, .command, "c") == .copy)   // 드보락
+        #expect(classify(8, .command, "j") == nil)
+        #expect(classify(8, .command, "c", repeating: true) == nil)
+        #expect(classify(8, [.command, .shift], "c") == nil)
+        #expect(classify(8, [], "c") == nil)
+        #expect(classify(9, .command, "v") == nil)
+        #expect(classify(20, [.command, .shift], "#") == .capture)
+        #expect(classify(21, [.command, .shift, .control], "$") == .capture)
+        #expect(classify(23, [.command, .shift], "%") == .capture)
+    }
+
+    @Test func 바꾼_단축키와_끈_단축키를_반영한다() {
+        func entry(_ enabled: Bool, _ code: Int, _ mods: Int) -> [String: Any] {
+            ["enabled": enabled, "value": ["parameters": [65535, code, mods], "type": "standard"]]
+        }
+        let combos = CaptureShortcuts.combos(from: [
+            "28": entry(true, 18, 1_572_864),   // ⌥⌘1
+            "30": entry(false, 21, 1_179_648),
+            "184": ["enabled": true],
+        ])
+        #expect(combos.contains(KeyCombo(keyCode: 18, modifiers: [.command, .option])))
+        #expect(!combos.contains(KeyCombo(keyCode: 20, modifiers: [.command, .shift])))
+        #expect(!combos.contains(KeyCombo(keyCode: 21, modifiers: [.command, .shift])))
+        #expect(combos.contains(KeyCombo(keyCode: 23, modifiers: [.command, .shift])))
+        #expect(combos.contains(KeyCombo(keyCode: 21, modifiers: [.command, .shift, .control])))
+    }
+
+    @Test func 캡처_단축키_뒤에만_클립보드를_본다() {
+        var watch = CaptureClipboardWatch()
+        #expect({ watch.sample(count: 9, at: 0) }() == .idle)
+        watch.arm(count: 9, at: 0)
+        #expect({ watch.sample(count: 9, at: 1) }() == .wait)
+        #expect({ watch.sample(count: 10, at: 2) }() == .inspect)
+        watch.disarm()
+        #expect({ watch.sample(count: 11, at: 3) }() == .idle)
+        watch.arm(count: 11, at: 3)
+        #expect({ watch.sample(count: 11, at: 184) }() == .idle)
+    }
+}
+
+@Suite struct PasteboardTests {
+    /// 실제 클립보드 대신 쓰는 전용 클립보드
+    func with(_ fill: (NSPasteboard) -> Void, _ check: (NSPasteboard) -> Void) {
+        let board = NSPasteboard(name: .init("codru-test-\(UUID().uuidString)"))
+        defer { board.releaseGlobally() }
+        board.clearContents()
+        fill(board)
+        check(board)
+    }
+
+    @Test(arguments: ["org.nspasteboard.ConcealedType", "org.nspasteboard.TransientType",
+                      "org.nspasteboard.AutoGeneratedType", "com.agilebits.onepassword"])
+    func 숨김이나_임시_내용은_읽지_않는다(type: String) {
+        with({
+            $0.setString("fake-secret", forType: .string)
+            $0.setString("", forType: .init(type))
+        }) {
+            #expect(PasteboardReader.read($0) == nil)
+            #expect(PasteboardReader.readCapture($0) == nil)
+        }
+    }
+
+    @Test func 텍스트와_링크를_나눈다() {
+        #expect(PasteboardReader.classify("안녕하세요") == .text("안녕하세요"))
+        #expect(PasteboardReader.classify(" https://example.com/a?b=1 \n") == .link("https://example.com/a?b=1"))
+        #expect(PasteboardReader.classify("보기 https://example.com") == .text("보기 https://example.com"))
+        #expect(PasteboardReader.classify("mailto:a@example.com") == .link("mailto:a@example.com"))
+        #expect(PasteboardReader.classify("note: 1") == .text("note: 1"))
+        with({ $0.setString("  \n", forType: .string) }) { #expect(PasteboardReader.read($0) == nil) }
+    }
+
+    @Test func 이미지와_파일을_읽는다() {
+        with({ $0.setData(png(), forType: .png) }) {
+            #expect(PasteboardReader.read($0) == .image(png(), ext: "png"))
+            #expect(PasteboardReader.readCapture($0) == .image(png(), ext: "png"))
+        }
+        with({ $0.setData(encode(image(), .tiff), forType: .tiff) }) {
+            guard case .image(let data, "png") = PasteboardReader.read($0) else { Issue.record("이미지가 아님"); return }
+            #expect(ImageTools.pixelSize(of: data)?.width == 240)
+        }
+        let urls = [URL(fileURLWithPath: "/tmp/a.txt"), URL(fileURLWithPath: "/tmp/b.pdf")]
+        with({ $0.writeObjects(urls as [NSURL]) }) { #expect(PasteboardReader.read($0) == .files(urls)) }
+    }
+
+    @Test func 글자와_그림이_함께_오면_앞선_쪽을_따른다() {
+        with({
+            $0.setString("A1\tB1", forType: .string)
+            $0.setData(png(), forType: .png)
+        }) {
+            #expect(PasteboardReader.read($0) == .text("A1\tB1"))
+            #expect(PasteboardReader.readCapture($0) == nil)
+        }
+        with({
+            $0.setData(png(), forType: .png)
+            $0.setString("https://example.com/cat.png", forType: .string)
+        }) { #expect(PasteboardReader.read($0) == .image(png(), ext: "png")) }
+    }
+}
+
+@Suite struct RecognitionTests {
+    @Test func 이미지_속_한국어와_영어를_인식한다() throws {
+        let box = try Sandbox()
+        let url = try box.write(encode(image(text: "회의 자료 Budget", width: 700, height: 200)), "ocr.png")
+        // 가상 머신에서는 Vision 모델을 쓰지 못할 수 있다.
+        guard let text = TextRecognizer.recognize(url), !text.isEmpty else {
+            withKnownIssue("이 환경에서는 글자 인식을 쓸 수 없음") { Issue.record("Vision 결과 없음") }
+            return
+        }
+        #expect(text.contains("회의"))
+        #expect(text.contains("Budget"))
+    }
+}
