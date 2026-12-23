@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/images/icon.png" width="128" alt="A yellow drawer holding a note and a photo"></p>
 <h1 align="center">Codru</h1>
 <p align="center">A Mac menu bar app that keeps what you copy, picks up your screenshots, and empties itself on schedule.</p>
-<p align="center">English · <a href="README.ko.md">한국어</a></p>
+<p align="center">English · <a href="README.ko.md">한국어</a> · <a href="README.ko.md#사용법">한글 사용법 보기</a></p>
 
 ![The Text, Links, and Images tabs](docs/images/hero-en.png)
 
