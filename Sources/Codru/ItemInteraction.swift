@@ -66,10 +66,10 @@ struct ItemInteraction: NSViewRepresentable {
             let menu = NSMenu()
             menu.addItem(ActionItem(L("복사", "Copy"), "\r", []) { model.copy(item) })
             menu.addItem(ActionItem(L("크게 보기", "Preview"), " ", []) { model.preview(item) })
-            if item.kind == .link, let url = item.text.flatMap(URL.init(string:)) {
-                menu.addItem(ActionItem(L("링크 열기", "Open Link")) { NSWorkspace.shared.open(url) })
+            if item.kind == .link {
+                menu.addItem(ActionItem(L("링크 열기", "Open Link"), "o") { model.openLink(item) })
             }
-            if item.kind.shelf != .text {
+            if item.kind.folder != .text {
                 menu.addItem(ActionItem(L("Finder에서 보기", "Show in Finder")) {
                     NSWorkspace.shared.activateFileViewerSelecting([model.store.url(for: item)])
                 })

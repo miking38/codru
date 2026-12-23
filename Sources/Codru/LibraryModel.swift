@@ -9,8 +9,10 @@ final class LibraryModel: ObservableObject {
     let settings: AppSettings
 
     @Published private(set) var items: [Item] = []
-    @Published var shelf: Shelf = .text { didSet { if shelf != oldValue { filter = nil; selectFirst() } } }
+    @Published var shelf: Shelf = .text { didSet { if shelf != oldValue { filter = nil; site = nil; selectFirst() } } }
     @Published var filter: ItemKind? { didSet { if filter != oldValue { selectFirst() } } }
+    /// 링크 탭에서 고른 사이트
+    @Published var site: String? { didSet { if site != oldValue { selectFirst() } } }
     @Published var query = "" { didSet { if query != oldValue { searchChanged() } } }
     @Published var selection: UUID?
     @Published var now = Date()
@@ -41,13 +43,16 @@ final class LibraryModel: ObservableObject {
         now = Date()
         items = store.items
         if shelf == .files, !hasFiles { shelf = .text }
+        // 고른 종류나 사이트의 마지막 항목이 비워지면 전체를 보여준다.
+        if let filter, !filters.contains(filter) { self.filter = nil }
+        if let site, !sites.contains(site) { self.site = nil }
         if selection == nil || !visible.contains(where: { $0.id == selection }) { selectFirst() }
     }
 
     // MARK: 보이는 항목
 
     var hasFiles: Bool { items.contains { $0.kind.shelf == .files } }
-    var shelves: [Shelf] { hasFiles ? Shelf.allCases : [.text, .images] }
+    var shelves: [Shelf] { hasFiles ? Shelf.allCases : [.text, .links, .images] }
 
     func count(_ shelf: Shelf) -> Int { items.lazy.filter { $0.kind.shelf == shelf && $0.matches(self.query) }.count }
 
@@ -57,8 +62,17 @@ final class LibraryModel: ObservableObject {
         return ItemKind.allCases.filter(present.contains)
     }
 
+    /// 링크 탭에 있는 사이트. 많이 챙긴 순서
+    var sites: [String] {
+        let counts = Dictionary(items.compactMap { $0.link?.site }.map { ($0, 1) }, uniquingKeysWith: +)
+        return counts.sorted { ($1.value, $0.key) < ($0.value, $1.key) }.map(\.key)
+    }
+
     var visible: [Item] {
-        let matching = items.filter { $0.kind.shelf == shelf && (filter == nil || $0.kind == filter) && $0.matches(query) }
+        let matching = items.filter {
+            $0.kind.shelf == shelf && (filter == nil || $0.kind == filter)
+                && (site == nil || $0.link?.site == site) && $0.matches(query)
+        }
         return matching.filter(\.pinned) + matching.filter { !$0.pinned }
     }
 
@@ -75,6 +89,7 @@ final class LibraryModel: ObservableObject {
     func willOpen() {
         query = ""
         filter = nil
+        site = nil
         searchFocused = false
         reload()
         selectFirst()
@@ -96,7 +111,7 @@ final class LibraryModel: ObservableObject {
         if !forDrag { entry.setString("", forType: PasteboardReader.ownType) }
         if let text = item.text {
             entry.setString(text, forType: .string)
-            if item.kind == .link { entry.setString(text, forType: .URL) }
+            if let link = item.link { entry.setString(link.url.absoluteString, forType: .URL) }
             return entry
         }
         let url = store.url(for: item)
@@ -106,6 +121,12 @@ final class LibraryModel: ObservableObject {
             if let data { entry.setData(data, forType: .png) }
         }
         return entry
+    }
+
+    func openLink(_ item: Item) {
+        guard let link = item.link else { return }
+        close()
+        NSWorkspace.shared.open(link.url)
     }
 
     func togglePin(_ item: Item) { attempt { try store.setPinned(item.id, !item.pinned) } }
@@ -150,9 +171,10 @@ final class LibraryModel: ObservableObject {
         if flags == .command {
             // 한글 자판에서도 동작하도록 키 위치로 본다.
             switch event.keyCode {
-            case 18: shelf = .text
-            case 19: shelf = .images
-            case 20: if hasFiles { shelf = .files }
+            case 18, 19, 20, 21:
+                let index = Int(event.keyCode) - 18
+                if shelves.indices.contains(index) { shelf = shelves[index] }
+            case 31: if let selected { openLink(selected) }
             case 3: searchFocused = true
             case 35: if let selected { togglePin(selected) }
             case 14: if let selected { extend(selected) }
@@ -185,4 +207,8 @@ final class LibraryModel: ObservableObject {
         }
         return true
     }
+}
+
+extension Item {
+    var link: LinkInfo? { kind == .link ? text.flatMap(LinkInfo.init) : nil }
 }

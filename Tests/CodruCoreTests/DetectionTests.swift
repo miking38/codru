@@ -175,6 +175,31 @@ import Testing
     }
 }
 
+@Suite struct LinkTests {
+    @Test func 사이트와_주소를_나눈다() throws {
+        let wiki = try #require(LinkInfo("https://www.Example.org/wiki/%EC%84%9C%EB%9E%8D?a=1#top"))
+        #expect(wiki.site == "example.org")
+        #expect(wiki.detail == "/wiki/서랍?a=1#top")
+        #expect(LinkInfo("https://example.com/")?.detail == "")
+        #expect(LinkInfo("http://localhost:3000/a")?.site == "localhost:3000")
+        #expect(LinkInfo("mailto:a@example.com?subject=hi")?.site == "example.com")
+        #expect(LinkInfo("mailto:a@example.com?subject=hi")?.detail == "a@example.com")
+    }
+
+    @Test(arguments: ["www.example.com", "example.com/a/b", "news.example.co.kr/1"])
+    func https를_생략한_주소도_링크다(address: String) {
+        #expect(LinkInfo(address)?.url.absoluteString == "https://" + address)
+        #expect(PasteboardReader.classify(address) == .link(address))
+    }
+
+    @Test(arguments: ["README.md", "main.swift", "docs/a.txt", "1.5/2", "a@example.com", "a@example.com/b", "www.",
+                      "v1.2.3", "https://", "file:///tmp/a", "안녕.하세요/네", "보기 https://example.com", ""])
+    func 주소가_아닌_글자는_텍스트다(text: String) {
+        #expect(LinkInfo(text) == nil)
+        #expect(PasteboardReader.classify(text) == .text(text))
+    }
+}
+
 @Suite struct RecognitionTests {
     @Test func 이미지_속_한국어와_영어를_인식한다() throws {
         let box = try Sandbox()

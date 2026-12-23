@@ -41,7 +41,7 @@ public final class ItemStore: @unchecked Sendable {
         try fm.setAttributes(ownerOnly, ofItemAtPath: root.path)
         // 복사하다 멈춘 앱 사본. 이 단계에서는 원본이 그대로 남아 있다.
         try? fm.removeItem(at: incoming)
-        for folder in [incoming] + Shelf.allCases.map({ root.appendingPathComponent($0.rawValue) }) {
+        for folder in [incoming] + StorageFolder.allCases.map({ root.appendingPathComponent($0.rawValue) }) {
             try fm.createDirectory(at: folder, withIntermediateDirectories: true, attributes: ownerOnly)
         }
         load()
@@ -54,9 +54,9 @@ public final class ItemStore: @unchecked Sendable {
 
     public func url(for item: Item) -> URL { folder(for: item).appendingPathComponent(item.name) }
 
-    private func folder(for item: Item) -> URL { folder(item.id, item.kind.shelf) }
+    private func folder(for item: Item) -> URL { folder(item.id, item.kind.folder) }
 
-    private func folder(_ id: UUID, _ shelf: Shelf) -> URL {
+    private func folder(_ id: UUID, _ shelf: StorageFolder) -> URL {
         root.appendingPathComponent(shelf.rawValue).appendingPathComponent(id.uuidString)
     }
 
@@ -93,10 +93,10 @@ public final class ItemStore: @unchecked Sendable {
             let file = staging.appendingPathComponent(name)
             try data.write(to: file)
             try fm.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file.path)
-            if kind.shelf != .text { CaptureFiles.markOwnCopy(file) }
+            if kind.folder != .text { CaptureFiles.markOwnCopy(file) }
             var item = makeItem(id: id, kind: kind, source: source, name: name, size: Int64(data.count),
                                 digest: digest, now: now)
-            if kind.shelf == .text { item.text = String(decoding: data, as: UTF8.self) }
+            if kind.folder == .text { item.text = String(decoding: data, as: UTF8.self) }
             if kind.isStillImage, let size = ImageTools.pixelSize(of: data) {
                 (item.pixelWidth, item.pixelHeight) = (size.width, size.height)
             }
@@ -269,7 +269,7 @@ public final class ItemStore: @unchecked Sendable {
     /// 텍스트는 바로 지우고, 이미지·영상·파일은 휴지통으로 보낸다.
     private func discard(_ item: Item) throws {
         let folder = folder(for: item)
-        if item.kind.shelf != .text, fm.fileExists(atPath: url(for: item).path) { try trash(url(for: item)) }
+        if item.kind.folder != .text, fm.fileExists(atPath: url(for: item).path) { try trash(url(for: item)) }
         if fm.fileExists(atPath: folder.path) { try fm.removeItem(at: folder) }
         _items.removeAll { $0.id == item.id }
         fingerprints[item.id] = nil
@@ -291,7 +291,7 @@ public final class ItemStore: @unchecked Sendable {
         _items = (decoded ?? []).compactMap { item in
             guard fm.fileExists(atPath: url(for: item).path) else { return nil }
             var item = item
-            if item.kind.shelf == .text {
+            if item.kind.folder == .text {
                 guard let data = try? Data(contentsOf: url(for: item)) else { return nil }
                 item.text = String(decoding: data, as: UTF8.self)
             }
@@ -305,7 +305,7 @@ public final class ItemStore: @unchecked Sendable {
     /// 목록이 깨졌거나 저장 직전에 꺼졌을 때, 폴더에 남은 항목을 다시 등록한다.
     private func recoverUnlisted() {
         let listed = Set(_items.map(\.id))
-        for shelf in Shelf.allCases {
+        for shelf in StorageFolder.allCases {
             let names = (try? fm.contentsOfDirectory(atPath: root.appendingPathComponent(shelf.rawValue).path)) ?? []
             for id in names.compactMap(UUID.init(uuidString:)) where !listed.contains(id) {
                 guard let name = try? fm.contentsOfDirectory(atPath: folder(id, shelf).path)

@@ -21,7 +21,10 @@ enum DemoData {
 
         try store.addText(L("임시 주차 번호 B2-147", "Parking spot B2-147"), now: ago(23.4))
         try store.addText(L("서울시 가상구 예시로 12, 3층", "12 Example Street, Floor 3"), now: ago(9))
-        try store.addText("https://example.com/spring-picnic/checklist", kind: .link, now: ago(5))
+        for (link, hours) in [(L("https://www.example.org/wiki/%EC%84%9C%EB%9E%8D", "https://www.example.org/wiki/Drawer"), 23.5), ("https://maps.example.net/search?q=picnic+spots&sort=near", 11),
+                              ("https://example.com/spring-picnic/checklist", 5), ("https://example.com/recipes/lemonade", 4), ("www.example.org/news", 0.7)] {
+            try store.addText(link, kind: .link, now: ago(hours))
+        }
         try store.addText("SELECT name, count(*)\nFROM drawers\nGROUP BY name;", now: ago(3))
         try store.addText(L("다음 주 회의는 화요일 오후 3시로 옮길게요. 자료는 월요일까지 공유 폴더에 올려주세요!",
                             "Let’s move next week’s meeting to Tuesday at 3. Please add your slides to the shared folder by Monday!"), now: ago(1))

@@ -5,9 +5,18 @@ public enum ItemKind: String, Codable, CaseIterable, Sendable {
 
     public var shelf: Shelf {
         switch self {
-        case .text, .link: .text
+        case .text: .text
+        case .link: .links
         case .screenshot, .image, .imageFile, .recording: .images
         case .file: .files
+        }
+    }
+
+    public var folder: StorageFolder {
+        switch shelf {
+        case .text, .links: .text
+        case .images: .images
+        case .files: .files
         }
     }
 
@@ -15,8 +24,13 @@ public enum ItemKind: String, Codable, CaseIterable, Sendable {
     public var isStillImage: Bool { shelf == .images && self != .recording }
 }
 
-/// 화면 탭이자 저장 폴더 이름
-public enum Shelf: String, CaseIterable, Sendable {
+/// 화면 탭
+public enum Shelf: CaseIterable, Sendable {
+    case text, links, images, files
+}
+
+/// 저장 폴더 이름. 링크도 글자이므로 텍스트 폴더에 둔다.
+public enum StorageFolder: String, CaseIterable, Sendable {
     case text = "Text", images = "Images", files = "Files"
 }
 
@@ -57,7 +71,7 @@ public struct Item: Codable, Identifiable, Equatable, Sendable {
     public func matches(_ query: String) -> Bool {
         let words = query.split(whereSeparator: \.isWhitespace)
         guard !words.isEmpty else { return true }
-        let haystack = [text, recognizedText, kind.shelf == .text ? nil : name]
+        let haystack = [text, recognizedText, kind.folder == .text ? nil : name]
             .compactMap { $0?.precomposedStringWithCanonicalMapping }
             .joined(separator: "\n")
         return words.allSatisfy {

@@ -57,6 +57,7 @@ struct LibraryView: View {
                 }
             }
             if model.shelf == .images, model.filters.count > 1 { filterBar }
+            if model.shelf == .links, model.sites.count > 1 { siteBar }
         }
         .padding([.horizontal, .top], 12)
         .padding(.bottom, 8)
@@ -67,6 +68,17 @@ struct LibraryView: View {
             FilterChip(title: L("전체", "All"), isOn: model.filter == nil) { model.filter = nil }
             ForEach(model.filters, id: \.self) { kind in
                 FilterChip(title: kind.title, isOn: model.filter == kind) { model.filter = kind }
+            }
+        }
+    }
+
+    private var siteBar: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 5) {
+                FilterChip(title: L("전체", "All"), isOn: model.site == nil) { model.site = nil }
+                ForEach(model.sites, id: \.self) { site in
+                    FilterChip(title: site, isOn: model.site == site) { model.site = site }
+                }
             }
         }
     }
@@ -88,7 +100,13 @@ struct LibraryView: View {
                         .padding(.horizontal, 12).padding(.vertical, 4)
                     } else {
                         LazyVStack(spacing: 6) {
-                            ForEach(items) { TextRow(item: $0, model: model).id($0.id) }
+                            ForEach(items) { item in
+                                if let link = item.link {
+                                    LinkRow(item: item, link: link, model: model).id(item.id)
+                                } else {
+                                    TextRow(item: item, model: model).id(item.id)
+                                }
+                            }
                         }
                         .padding(.horizontal, 12).padding(.vertical, 4)
                     }
@@ -189,6 +207,8 @@ private struct EmptyShelf: View {
                                    "Nothing here yet.\nTake a screenshot or copy an image")
                                : L("아직 챙긴 게 없어요.\n스크린샷을 찍거나 ⌘C를 두 번 눌러보세요",
                                    "Nothing here yet.\nTake a screenshot or press ⌘C twice"))
+            } else if shelf == .links {
+                Text(L("아직 챙긴 링크가 없어요.\n주소를 복사하면 여기에 모여요", "No links yet.\nCopied addresses collect here"))
             } else {
                 Text(everyCopy ? L("아직 챙긴 게 없어요.\n⌘C를 눌러보세요", "Nothing here yet.\nPress ⌘C")
                                : L("아직 챙긴 게 없어요.\n⌘C를 두 번 눌러보세요", "Nothing here yet.\nPress ⌘C twice"))
@@ -262,6 +282,9 @@ private struct RowActions: View {
 
     var body: some View {
         HStack(spacing: 2) {
+            if item.kind == .link {
+                button("arrow.up.right.square", L("링크 열기 (⌘O)", "Open link (⌘O)")) { model.openLink(item) }
+            }
             button(item.pinned ? "pin.slash" : "pin", item.pinned ? L("고정 풀기 (⌘P)", "Unpin (⌘P)") : L("고정 (⌘P)", "Pin (⌘P)")) {
                 model.togglePin(item)
             }
@@ -327,7 +350,6 @@ private struct TextRow: View {
                 Text(preview)
                     .lineLimit(item.kind == .text ? 3 : 1)
                     .truncationMode(item.kind == .text ? .tail : .middle)
-                    .foregroundStyle(item.kind == .link ? Theme.accent : Theme.ink)
                 HStack(spacing: 6) {
                     RemainingLabel(item: item, now: model.now)
                     if item.kind == .file {
@@ -348,6 +370,36 @@ private struct TextRow: View {
     private var preview: String {
         guard let text = item.text else { return item.name }
         return String(text.prefix(400)).trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+}
+
+private struct LinkRow: View {
+    let item: Item
+    let link: LinkInfo
+    @ObservedObject var model: LibraryModel
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Text(link.site.prefix(1).uppercased())
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(Theme.accent)
+                .frame(width: 28, height: 28)
+                .background(Theme.inside, in: RoundedRectangle(cornerRadius: 6))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(link.site).fontWeight(.semibold).lineLimit(1).truncationMode(.middle)
+                if !link.detail.isEmpty {
+                    Text(link.detail).font(.callout).foregroundStyle(Theme.faint).lineLimit(2).truncationMode(.middle)
+                }
+                RemainingLabel(item: item, now: model.now).font(.caption)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 9))
+        .modifier(ItemChrome(item: item, model: model, actionAlignment: .bottomTrailing))
+        .help(item.text ?? "")
     }
 }
 
@@ -408,6 +460,7 @@ extension Shelf {
     var title: String {
         switch self {
         case .text: L("텍스트", "Text")
+        case .links: L("링크", "Links")
         case .images: L("이미지", "Images")
         case .files: L("파일", "Files")
         }

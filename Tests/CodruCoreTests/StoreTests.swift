@@ -233,6 +233,15 @@ import Testing
         #expect(reopened.items.first { $0.kind == .link }?.text == "https://example.com")
     }
 
+    @Test func 링크는_탭은_따로지만_예전_저장_위치에서_그대로_열린다() throws {
+        let item = try box.store().addText("https://example.com", kind: .link)
+        #expect(item.kind.shelf == .links)
+        #expect(exists(box.root.appendingPathComponent("Text/\(item.id.uuidString)/text.txt")))
+        let reopened = try box.store()
+        #expect(reopened.items.map(\.id) == [item.id])
+        #expect(reopened.items[0].text == "https://example.com")
+    }
+
     @Test func 파일이_사라진_항목은_목록에서_뺀다() throws {
         let store = try box.store()
         let item = try store.addText("a")

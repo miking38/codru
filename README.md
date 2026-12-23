@@ -3,7 +3,7 @@
 <p align="center">A Mac menu bar app that keeps what you copy, picks up your screenshots, and empties itself on schedule.</p>
 <p align="center">English · <a href="README.ko.md">한국어</a></p>
 
-![The Text and Images tabs](docs/images/hero-en.png)
+![The Text, Links, and Images tabs](docs/images/hero-en.png)
 
 > [!IMPORTANT]
 > **By default, new screenshots move off your Desktop and into Codru.**
@@ -21,6 +21,7 @@ Most things you copy or capture matter for a day or two. Codru holds on to them 
 ## What it does
 
 - **Keeps what you copy.** Text, links, images, and files. If you'd rather pick, switch to "Only when I press ⌘C twice" in Settings.
+- **Gives links their own tab.** Copied addresses are split into site and path, and you can filter by site. Codru only reads the address; it never visits the page.
 - **Collects screenshots by itself,** whether they're saved as files or sent to the clipboard.
 - **Empties itself.** Each kind of item has its own time limit. Extend or pin anything you want longer.
 - **Searches inside images.** Korean and English text is recognized on your Mac.
@@ -49,13 +50,16 @@ The script checks your tools, builds and signs the app, and puts it in Applicati
 | Copy an item again | Click it, or press ↩ |
 | Preview | Space |
 | Move around | Arrow keys |
-| Switch tabs | ⇥, or ⌘1, ⌘2, ⌘3 |
+| Switch tabs | ⇥, or ⌘1 to ⌘4 |
+| Open a link | ⌘O |
 | Search | ⌘F |
 | Pin or unpin | ⌘P |
 | Keep 24 more hours | ⌘E |
 | Remove | ⌘⌫ |
 | Settings | ⌘, |
 | Close | esc |
+
+Addresses copied without `https://`, such as `www.example.com` or `example.com/news`, count as links too. An address inside a sentence stays with its sentence in the Text tab.
 
 Right-click an item to open a link or show a file in Finder.
 

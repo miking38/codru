@@ -28,6 +28,9 @@ enum DemoRenderer {
                 let images = model(store)
                 images.shelf = .images
                 try save("images", LibraryView(model: images))
+                let links = model(store)
+                links.shelf = .links
+                try save("links", LibraryView(model: links))
                 let files = model(store)
                 files.shelf = .files
                 files.unreadable = [files.systemFolder]
@@ -39,7 +42,7 @@ enum DemoRenderer {
                 try save("welcome", OnboardingView(model: welcome, settings: settings, opensAtLogin: true, done: { _ in }), radius: 10)
                 try save("toast", ToastView(notice: .saved), radius: 12)
                 if !dark {
-                    try save("hero", Hero(text: text, images: images), radius: 0)
+                    try save("hero", Hero(text: text, links: links, images: images), radius: 0)
                 }
             }
         }
@@ -75,11 +78,13 @@ enum DemoRenderer {
     /// README 맨 위 이미지
     private struct Hero: View {
         let text: LibraryModel
+        let links: LibraryModel
         let images: LibraryModel
 
         var body: some View {
             HStack(spacing: 36) {
                 panel(text)
+                panel(links)
                 panel(images)
             }
             .padding(.horizontal, 60).padding(.vertical, 48)

@@ -5,6 +5,7 @@ CodruCore (UI 없음, 테스트 대상)          Codru (메뉴바 앱)
   DoubleTapDetector  두 번 누름 판정         KeyMonitor         읽기 전용 이벤트 탭
   ClipboardFollower  복사할 때마다 감지
   ClipboardSettler   복사 반영 대기          CopyCoordinator    ⌘C+C, 클립보드 캡처
+  LinkInfo           링크를 사이트와 주소로 분석
   PasteboardReader   클립보드 해석·숨김 제외   CaptureCoordinator 폴더 감시와 가져오기
   CaptureShortcuts   시스템 캡처 단축키 해석   LibraryModel       화면 상태
   FolderScanner      새 캡처 찾기·쓰기 완료    LibraryView 등     SwiftUI 화면

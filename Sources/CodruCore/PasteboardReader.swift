@@ -63,12 +63,7 @@ public enum PasteboardReader {
     }
 
     public static func classify(_ string: String) -> ClipContent {
-        let trimmed = string.trimmingCharacters(in: .whitespacesAndNewlines)
-        if trimmed.rangeOfCharacter(from: .whitespacesAndNewlines) == nil,
-           let url = URL(string: trimmed), let scheme = url.scheme?.lowercased() {
-            if ["http", "https"].contains(scheme), url.host?.isEmpty == false { return .link(trimmed) }
-            if scheme == "mailto", trimmed.contains("@") { return .link(trimmed) }
-        }
+        if LinkInfo(string) != nil { return .link(string.trimmingCharacters(in: .whitespacesAndNewlines)) }
         return .text(string)
     }
 
