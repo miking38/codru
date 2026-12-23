@@ -12,23 +12,34 @@ struct SettingsView: View {
     var body: some View {
         Form {
             Section(L("얼마나 챙겨둘까요?", "How long to keep things")) {
-                LifetimePicker(title: L("⌘C를 두 번 누른 것", "Copied with ⌘C ⌘C"), value: $settings.copyLifetime)
+                LifetimePicker(title: L("복사한 것", "Copies"), value: $settings.copyLifetime)
                 LifetimePicker(title: L("스크린샷", "Screenshots"), value: $settings.screenshotLifetime)
                 LifetimePicker(title: L("화면 녹화", "Screen recordings"), value: $settings.recordingLifetime)
                 note(L("바꾼 기간은 새로 챙기는 것부터 적용돼요.", "Changes apply to things you keep from now on."))
+            }
+
+            Section(L("복사를 챙기는 방법", "When to keep a copy")) {
+                Picker(selection: $settings.savesEveryCopy) {
+                    Text(L("복사할 때마다", "Every time I copy")).tag(true)
+                    Text(L("⌘C를 두 번 눌렀을 때만", "Only when I press ⌘C twice")).tag(false)
+                } label: { EmptyView() }
+                .pickerStyle(.radioGroup)
+                .labelsHidden()
+                if !settings.savesEveryCopy {
+                    LabeledContent(L("두 번 누르는 간격", "Double-press speed")) {
+                        HStack {
+                            Slider(value: $settings.doubleTapInterval, in: 0.2...0.8, step: 0.05).frame(width: 150)
+                            Text(String(format: L("%.2f초", "%.2fs"), settings.doubleTapInterval))
+                                .monospacedDigit().frame(width: 48, alignment: .trailing)
+                        }
+                    }
+                }
             }
 
             Section(L("단축키", "Shortcuts")) {
                 LabeledContent(L("보관함 열기", "Open the drawer")) { ShortcutRecorder(combo: $settings.openShortcut) }
                 if model.shortcutTaken {
                     note(L("다른 앱이 쓰는 단축키예요. 다른 조합을 골라주세요.", "Another app uses this shortcut. Pick a different one."), warning: true)
-                }
-                LabeledContent(L("⌘C 두 번 간격", "⌘C ⌘C speed")) {
-                    HStack {
-                        Slider(value: $settings.doubleTapInterval, in: 0.2...0.8, step: 0.05).frame(width: 150)
-                        Text(String(format: L("%.2f초", "%.2fs"), settings.doubleTapInterval))
-                            .monospacedDigit().frame(width: 48, alignment: .trailing)
-                    }
                 }
             }
 
@@ -51,7 +62,17 @@ struct SettingsView: View {
             }
 
             Section(L("권한", "Permissions")) {
-                PermissionRow(title: L("입력 모니터링", "Input Monitoring"), ok: model.keysAllowed, action: Permissions.requestKeys)
+                PermissionRow(title: settings.savesEveryCopy ? L("입력 모니터링 (선택)", "Input Monitoring (optional)")
+                                                             : L("입력 모니터링", "Input Monitoring"),
+                              detail: settings.savesEveryCopy
+                                ? L("클립보드로 찍은 스크린샷을 복사한 이미지와 구분할 때만 써요.",
+                                    "Only used to tell clipboard screenshots from copied images.")
+                                : L("⌘C 두 번을 알아챌 때 써요.", "Used to notice ⌘C pressed twice."),
+                              ok: model.keysAllowed, action: Permissions.requestKeys)
+                if !model.keysAllowed {
+                    note(L("켰는데도 꺼진 것으로 보이면 목록에서 챙겨를 − 버튼으로 지우고 앱을 다시 열어주세요.",
+                           "Already on? Remove Codru from the list with the − button, then reopen the app."))
+                }
                 PermissionRow(title: L("스크린샷 폴더", "Screenshot folder"),
                               ok: !model.unreadable.contains(model.systemFolder), action: Permissions.openFolderSettings)
                 if model.pasteboardDenied {

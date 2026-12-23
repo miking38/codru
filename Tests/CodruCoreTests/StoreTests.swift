@@ -177,6 +177,15 @@ import Testing
         #expect(try store.addImage(encode(picture), ext: "png", source: .captureClipboard, now: t0 + 60) != nil)
     }
 
+    @Test func 복사로_먼저_챙긴_캡처도_파일과_합친다() throws {
+        let picture = image(4)
+        let store = try box.store()
+        try store.addImage(encode(picture, .jpeg), ext: "jpg", source: .copy, now: t0)
+        let file = try store.importCapture(try box.write(encode(picture), "Screenshot 1.png"), kind: .screenshot, removeOriginal: true, now: t0 + 2)
+        #expect(store.items.map(\.id) == [file.id])
+        #expect(try store.addImage(encode(picture), ext: "png", source: .copy, now: t0 + 3) == nil)
+    }
+
     @Test func 다른_캡처와_여러_모니터는_합치지_않는다() throws {
         let store = try box.store()
         _ = try store.addImage(png(1), ext: "png", source: .captureClipboard, now: t0)

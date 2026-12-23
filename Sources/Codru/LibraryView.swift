@@ -76,7 +76,7 @@ struct LibraryView: View {
     @ViewBuilder private var content: some View {
         let items = model.visible
         if items.isEmpty {
-            EmptyShelf(searching: !model.query.isEmpty, shelf: model.shelf)
+            EmptyShelf(searching: !model.query.isEmpty, shelf: model.shelf, everyCopy: model.settings.savesEveryCopy)
         } else {
             ScrollViewReader { proxy in
                 ScrollView {
@@ -175,6 +175,7 @@ private struct FilterChip: View {
 private struct EmptyShelf: View {
     let searching: Bool
     let shelf: Shelf
+    let everyCopy: Bool
 
     var body: some View {
         VStack(spacing: 14) {
@@ -184,10 +185,13 @@ private struct EmptyShelf: View {
             if searching {
                 Text(L("찾는 게 없어요", "Nothing found"))
             } else if shelf == .images {
-                Text(L("아직 챙긴 게 없어요.\n스크린샷을 찍거나 ⌘C를 두 번 눌러보세요",
-                       "Nothing here yet.\nTake a screenshot or press ⌘C twice"))
+                Text(everyCopy ? L("아직 챙긴 게 없어요.\n스크린샷을 찍거나 이미지를 복사해보세요",
+                                   "Nothing here yet.\nTake a screenshot or copy an image")
+                               : L("아직 챙긴 게 없어요.\n스크린샷을 찍거나 ⌘C를 두 번 눌러보세요",
+                                   "Nothing here yet.\nTake a screenshot or press ⌘C twice"))
             } else {
-                Text(L("아직 챙긴 게 없어요.\n⌘C를 두 번 눌러보세요", "Nothing here yet.\nPress ⌘C twice"))
+                Text(everyCopy ? L("아직 챙긴 게 없어요.\n⌘C를 눌러보세요", "Nothing here yet.\nPress ⌘C")
+                               : L("아직 챙긴 게 없어요.\n⌘C를 두 번 눌러보세요", "Nothing here yet.\nPress ⌘C twice"))
             }
         }
         .multilineTextAlignment(.center)
@@ -200,7 +204,7 @@ private struct StatusBanner: View {
     @ObservedObject var model: LibraryModel
 
     var body: some View {
-        if !model.keysAllowed {
+        if !model.keysAllowed, !model.settings.savesEveryCopy {
             row(L("⌘C 두 번을 알아채려면 권한이 필요해요", "Codru needs permission to notice ⌘C ⌘C"),
                 action: Permissions.requestKeys)
         } else if model.unreadable.contains(model.systemFolder) {

@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/images/icon.png" width="128" alt="A yellow drawer holding a note and a photo"></p>
 <h1 align="center">Codru</h1>
-<p align="center">A Mac menu bar app that keeps what you copy with a double ⌘C, picks up your screenshots, and empties itself on schedule.</p>
+<p align="center">A Mac menu bar app that keeps what you copy, picks up your screenshots, and empties itself on schedule.</p>
 <p align="center">English · <a href="README.ko.md">한국어</a></p>
 
 ![The Text and Images tabs](docs/images/hero-en.png)
@@ -16,11 +16,11 @@
 
 ## Why
 
-When a clipboard tool saves everything, the one thing you wanted gets buried. Codru saves only what you pick, for as long as you decide, then clears it out. There's nothing to tidy up.
+Most things you copy or capture matter for a day or two. Codru holds on to them for that long, then clears them out. Pin the few you want to keep, and there's nothing else to tidy up.
 
 ## What it does
 
-- **Keeps things when you press ⌘C twice.** Text, links, images, and files. A single ⌘C is still just a copy.
+- **Keeps what you copy.** Text, links, images, and files. If you'd rather pick, switch to "Only when I press ⌘C twice" in Settings.
 - **Collects screenshots by itself,** whether they're saved as files or sent to the clipboard.
 - **Empties itself.** Each kind of item has its own time limit. Extend or pin anything you want longer.
 - **Searches inside images.** Korean and English text is recognized on your Mac.
@@ -43,7 +43,8 @@ The script checks your tools, builds and signs the app, and puts it in Applicati
 
 | To do this | Do this |
 | --- | --- |
-| Keep something | Press ⌘C twice within 0.4 seconds (adjustable in Settings) |
+| Keep something | Copy as usual, with ⌘C or a Copy menu |
+| Keep only what you pick | Choose "Only when I press ⌘C twice" in Settings, then press ⌘C twice within 0.4 seconds (adjustable) |
 | Open the drawer | Click the drawer icon in the menu bar, or press ⌃⌥V (you can change it) |
 | Copy an item again | Click it, or press ↩ |
 | Preview | Space |
@@ -80,8 +81,8 @@ Right-click an item to open a link or show a file in Finder.
 
 | Kind | Default | When time's up |
 | --- | --- | --- |
-| Text and links from ⌘C ⌘C | 24 hours | Deleted |
-| Images and files from ⌘C ⌘C | 24 hours | Codru's copy goes to the Trash |
+| Copied text and links | 24 hours | Deleted |
+| Copied images and files | 24 hours | Codru's copy goes to the Trash |
 | Screenshots | 48 hours | Moved to the Trash |
 | Screen recordings | 24 hours | Moved to the Trash |
 
@@ -91,15 +92,16 @@ You can set each limit from 1 hour to 30 days. A new limit applies to things you
 
 | Permission | Why | Without it |
 | --- | --- | --- |
-| Input Monitoring | To notice ⌘C ⌘C and capture shortcuts | Only screenshots saved as files are kept |
-| Desktop folder (or wherever screenshots go) | To find and move new screenshots | Only ⌘C ⌘C and clipboard captures are kept |
+| Input Monitoring (optional) | To recognize clipboard screenshots, and for the ⌘C-twice option | Clipboard screenshots are filed as copied images, and the ⌘C-twice option doesn't work |
+| Desktop folder (or wherever screenshots go) | To find and move new screenshots | Only copies and clipboard captures are kept |
 
-Codru watches keys read-only. Anything other than ⌘C or a capture shortcut is dropped on the spot, never stored or logged.
+Codru notices copies by watching for clipboard changes, which needs no permission. If you turn on Input Monitoring, it watches keys read-only. Anything other than ⌘C or a capture shortcut is dropped on the spot, never stored or logged.
 
 ## Privacy
 
 - There is no networking code. Everything stays on your Mac.
-- Content that password managers mark as concealed or temporary is skipped. Codru can't recognize a password copied without that mark, so don't double-press on those.
+- Content that password managers mark as concealed or temporary is skipped. **A password copied without that mark looks like any other text and will be saved.** Remove it with ⌘⌫, or switch to "Only when I press ⌘C twice."
+- Copied files are duplicated up to 1 GB each. Folders are not kept.
 - Data lives in `~/Library/Application Support/Codru`, in a folder only your account can read. The files are not encrypted separately.
 - To delete everything, use **Settings → Empty Everything**. Images and files go to the Trash, so empty that too if you want them gone for good.
 
@@ -117,10 +119,12 @@ The uninstaller asks before deleting what you've kept. Press Return to leave it 
 
 ## Troubleshooting
 
-**Permission is on, but ⌘C ⌘C does nothing**
+**Input Monitoring is on, but Codru says it's off**
+
+With the default setting, copies and screenshot files are kept without this permission. If you do need it:
 
 1. Right-click the menu bar icon, quit Codru, and open it again.
-2. If that doesn't help, go to **System Settings → Privacy & Security → Input Monitoring**, remove Codru with the − button, reopen the app, and allow it again. This is usually what's needed after an update.
+2. If that doesn't help, go to **System Settings → Privacy & Security → Input Monitoring**, remove Codru with the − button, reopen the app, and allow it again. After an update the switch can look on while still belonging to the previous version.
 
 **I have to grant permission again after every update**
 

@@ -19,7 +19,11 @@ public enum PasteboardReader {
         "com.typeit4me.clipping",
         "Pasteboard generator type",
     ]
-    private static let png = NSPasteboard.PasteboardType.png
+    /// 보관함에서 다시 복사한 내용이라는 표시. 다시 챙기지 않는다.
+    public static let ownType = NSPasteboard.PasteboardType("com.miking38.codru.own")
+
+    public static func isOwn(_ pasteboard: NSPasteboard) -> Bool { allTypes(pasteboard).contains(ownType) }
+
     private static let imageTypes: [(NSPasteboard.PasteboardType, String)] = [
         (.png, "png"), (.init("public.jpeg"), "jpg"), (.init("public.heic"), "heic"), (.tiff, "tiff"),
     ]

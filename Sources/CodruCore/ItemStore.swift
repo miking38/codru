@@ -72,9 +72,9 @@ public final class ItemStore: @unchecked Sendable {
     @discardableResult
     public func addImage(_ data: Data, ext: String, source: ItemSource, now: Date = Date()) throws -> Item? {
         let isCapture = source == .captureClipboard
-        let print = isCapture ? CaptureFingerprint(data: data) : nil
+        let print = CaptureFingerprint(data: data)
         return try lock.withLock {
-            if let print, twin(of: print, from: .captureFile, now: now) != nil { return nil }
+            if let print, twin(of: print, from: [.captureFile], now: now) != nil { return nil }
             let name = Self.stampedName(isCapture ? "Screenshot" : "Image", ext: ext, now: now)
             let item = try addData(data, name: name, kind: isCapture ? .screenshot : .image, source: source, now: now)
             if let print { fingerprints[item.id] = print }
@@ -138,7 +138,7 @@ public final class ItemStore: @unchecked Sendable {
 
         return try lock.withLock {
             if origin == .copy, let refreshed = try refresh(digest: digest, kind: kind, now: now) { return refreshed }
-            let duplicate = print.flatMap { twin(of: $0, from: .captureClipboard, now: now) }
+            let duplicate = print.flatMap { twin(of: $0, from: [.captureClipboard, .copy], now: now) }
             let saved = try commit(item, staging: staging)
             if let print { fingerprints[saved.id] = print }
             // 클립보드로 먼저 온 같은 캡처는 파일 쪽으로 합친다. 고정이나 연장은 이어받는다.
@@ -204,9 +204,9 @@ public final class ItemStore: @unchecked Sendable {
         return item
     }
 
-    private func twin(of print: CaptureFingerprint, from source: ItemSource, now: Date) -> Item? {
+    private func twin(of print: CaptureFingerprint, from sources: Set<ItemSource>, now: Date) -> Item? {
         _items.first {
-            $0.source == source && abs(now.timeIntervalSince($0.createdAt)) <= Self.twinWindow
+            sources.contains($0.source) && abs(now.timeIntervalSince($0.createdAt)) <= Self.twinWindow
                 && fingerprints[$0.id]?.isSameCapture(as: print) == true
         }
     }

@@ -7,6 +7,8 @@ final class AppSettings: ObservableObject {
     @Published var copyLifetime: TimeInterval { didSet { defaults.set(copyLifetime, forKey: "copyLifetime") } }
     @Published var screenshotLifetime: TimeInterval { didSet { defaults.set(screenshotLifetime, forKey: "screenshotLifetime") } }
     @Published var recordingLifetime: TimeInterval { didSet { defaults.set(recordingLifetime, forKey: "recordingLifetime") } }
+    /// 켜면 복사할 때마다, 끄면 ⌘C를 두 번 눌렀을 때만 챙긴다.
+    @Published var savesEveryCopy: Bool { didSet { defaults.set(savesEveryCopy, forKey: "savesEveryCopy") } }
     @Published var doubleTapInterval: TimeInterval { didSet { defaults.set(doubleTapInterval, forKey: "doubleTapInterval") } }
     @Published var movesOriginals: Bool { didSet { defaults.set(movesOriginals, forKey: "movesOriginals") } }
     @Published var extraFolders: [String] { didSet { defaults.set(extraFolders, forKey: "extraFolders") } }
@@ -26,6 +28,7 @@ final class AppSettings: ObservableObject {
         copyLifetime = number("copyLifetime", retention.copy)
         screenshotLifetime = number("screenshotLifetime", retention.screenshot)
         recordingLifetime = number("recordingLifetime", retention.recording)
+        savesEveryCopy = defaults.object(forKey: "savesEveryCopy") as? Bool ?? true
         doubleTapInterval = number("doubleTapInterval", 0.4)
         movesOriginals = defaults.object(forKey: "movesOriginals") as? Bool ?? true
         extraFolders = defaults.stringArray(forKey: "extraFolders") ?? []

@@ -54,8 +54,8 @@ mv "$staged" "$app"
 
 say "설치했어요: $app" "Installed: $app"
 if [[ "$(cat build/signing)" == "adhoc" ]]; then
-  say "임시 서명으로 설치했어요. 업데이트한 뒤 ⌘C 두 번이 안 되면 README의 '문제 해결'대로 입력 모니터링 권한을 다시 켜주세요." \
-      "Signed ad hoc. If ⌘C ⌘C stops working after an update, turn Input Monitoring on again (see Troubleshooting in the README)."
+  say "임시 서명으로 설치했어요. 입력 모니터링을 켜서 쓴다면 업데이트한 뒤 다시 허용해야 할 수 있어요. README의 '문제 해결'을 봐주세요." \
+      "Signed ad hoc. If you use Input Monitoring, you may need to allow it again after an update (see Troubleshooting in the README)."
 fi
 if [[ "${CODRU_NO_OPEN:-}" != "1" ]]; then
   open "$app"

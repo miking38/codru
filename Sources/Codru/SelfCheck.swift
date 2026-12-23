@@ -59,7 +59,10 @@ enum SelfCheck {
         // MARK: 클립보드
         let board = NSPasteboard(name: .init("codru-check-\(UUID().uuidString)"))
         defer { board.releaseGlobally() }
-        let copies = CopyCoordinator(store: store, settings: DemoData.settings(), queue: queue, pasteboard: board, notify: { _ in })
+        let settings = DemoData.settings()
+        board.clearContents()
+        board.setString("켜기 전", forType: .string)
+        let copies = CopyCoordinator(store: store, settings: settings, queue: queue, pasteboard: board, notify: { _ in })
         func uptime() -> TimeInterval { ProcessInfo.processInfo.systemUptime }
         func put(_ text: String, hidden: Bool = false) {
             board.clearContents()
@@ -75,6 +78,27 @@ enum SelfCheck {
             pause(0.2)
             put(text, hidden: hidden)
         }
+        // 복사할 때마다 (키 감지 없이)
+        copies.start()
+        pause(0.5)
+        put("그냥 복사")
+        check("복사하면 바로 저장한다", wait { hasText("그냥 복사") })
+        put("자동 비밀번호", hidden: true)
+        pause(0.8)
+        board.clearContents()
+        board.setString("다시 복사", forType: .string)
+        board.setString("", forType: PasteboardReader.ownType)
+        pause(0.8)
+        check("켜기 전 내용, 숨김 내용, 보관함에서 다시 복사한 것은 저장하지 않는다",
+              !hasText("켜기 전") && !hasText("자동 비밀번호") && !hasText("다시 복사"))
+        copies.handle(.capture, at: uptime(), count: board.changeCount)
+        board.clearContents()
+        board.setData(images[5], forType: .png)
+        check("캡처 단축키 뒤의 이미지는 스크린샷으로 저장한다", wait { store.items[0].source == .captureClipboard })
+
+        // ⌘C 두 번
+        settings.savesEveryCopy = false
+        copies.applySettings()
         copies.handle(.copy, at: uptime(), count: board.changeCount)
         put("한 번")
         pause(1)

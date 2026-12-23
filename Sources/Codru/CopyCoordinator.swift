@@ -2,7 +2,7 @@ import AppKit
 import CodruCore
 import UniformTypeIdentifiers
 
-/// ⌘C+C와 클립보드로 들어온 캡처를 보관함에 넣는다.
+/// 복사한 내용과 클립보드로 들어온 캡처를 보관함에 넣는다.
 final class CopyCoordinator {
     private let store: ItemStore
     private let settings: AppSettings
@@ -15,6 +15,9 @@ final class CopyCoordinator {
     private var firstCount = 0
     private var settleTimer: Timer?
     private var watchTimer: Timer?
+    private var follower: ClipboardFollower?
+    private var followTimer: Timer?
+    private var isStarted = false
 
     init(store: ItemStore, settings: AppSettings, queue: DispatchQueue,
          pasteboard: NSPasteboard = .general, notify: @escaping (Notice) -> Void) {
@@ -29,6 +32,7 @@ final class CopyCoordinator {
         switch action {
         case .copy:
             watch.disarm()
+            guard isStarted, !settings.savesEveryCopy else { return }
             detector.interval = settings.doubleTapInterval
             if detector.press(at: time) {
                 settle(ClipboardSettler(firstCount: firstCount, secondCount: count, start: time))
@@ -36,9 +40,45 @@ final class CopyCoordinator {
                 firstCount = count
             }
         case .capture:
+            guard isStarted else { return }
             watch.arm(count: count, at: time)
-            startWatching()
+            if follower == nil { startWatching() }
         }
+    }
+
+    func start() {
+        isStarted = true
+        applySettings()
+    }
+
+    /// 챙기는 방식이 바뀌면 감지 방법도 바꾼다.
+    func applySettings() {
+        guard isStarted, settings.savesEveryCopy != (follower != nil) else { return }
+        watch.disarm()
+        followTimer?.invalidate()
+        followTimer = nil
+        follower = nil
+        guard settings.savesEveryCopy else { return }
+        follower = ClipboardFollower(count: pasteboard.changeCount)
+        followTimer = Self.timer(0.2) { [weak self] timer in
+            guard let self else { return timer.invalidate() }
+            follow()
+        }
+        followTimer?.tolerance = 0.05
+    }
+
+    // MARK: 복사할 때마다
+
+    private func follow() {
+        guard follower?.sample(count: pasteboard.changeCount) == true else { return }
+        if (pasteboard.types ?? []).isEmpty { follower?.recheck(); return }
+        let afterCapture = watch.sample(count: pasteboard.changeCount, at: ProcessInfo.processInfo.systemUptime) == .inspect
+        if afterCapture, case .image(let data, let ext)? = PasteboardReader.readCapture(pasteboard) {
+            watch.disarm()
+            return saveCapture(data, ext)
+        }
+        guard !PasteboardReader.isOwn(pasteboard) else { return }
+        saveClipboard()
     }
 
     private static func timer(_ interval: TimeInterval, _ body: @escaping (Timer) -> Void) -> Timer {
@@ -69,15 +109,18 @@ final class CopyCoordinator {
 
     private func saveClipboard() {
         guard let content = PasteboardReader.read(pasteboard) else {
-            if PasteboardReader.isPrivate(pasteboard) { notify(.skippedPrivate) }
+            if !settings.savesEveryCopy, PasteboardReader.isPrivate(pasteboard) { notify(.skippedPrivate) }
             return
         }
+        // 평소 복사까지 챙길 때는 못 챙기는 폴더나 큰 파일을 매번 알리지 않는다.
+        let quiet = settings.savesEveryCopy
         queue.async { [store, notify] in
             do {
                 switch content {
                 case .text(let text): try store.addText(text)
                 case .link(let link): try store.addText(link, kind: .link)
-                case .image(let data, let ext): try store.addImage(data, ext: ext, source: .copy)
+                case .image(let data, let ext):
+                    guard try store.addImage(data, ext: ext, source: .copy) != nil else { return }
                 case .files(let urls):
                     var saved = 0
                     var firstError: Error?
@@ -88,16 +131,28 @@ final class CopyCoordinator {
                             saved += 1
                         } catch { firstError = firstError ?? error }
                     }
-                    if let firstError { return notify(Notice(firstError, saved: saved)) }
+                    if let firstError {
+                        let notice = Notice(firstError)
+                        if !quiet || notice == .failed { return notify(notice) }
+                        if saved == 0 { return }
+                    }
                 }
                 notify(.saved)
             } catch {
-                notify(Notice(error, saved: 0))
+                notify(Notice(error))
             }
         }
     }
 
     // MARK: 클립보드 캡처
+
+    private func saveCapture(_ data: Data, _ ext: String) {
+        queue.async { [store, notify] in
+            do {
+                if try store.addImage(data, ext: ext, source: .captureClipboard) != nil { notify(.saved) }
+            } catch { notify(Notice(error)) }
+        }
+    }
 
     private func startWatching() {
         guard watchTimer == nil else { return }
@@ -111,11 +166,7 @@ final class CopyCoordinator {
                 guard case .image(let data, let ext)? = PasteboardReader.readCapture(pasteboard) else { return }
                 watch.disarm()
                 stopWatching()
-                queue.async { [store, notify] in
-                    do {
-                        if try store.addImage(data, ext: ext, source: .captureClipboard) != nil { notify(.saved) }
-                    } catch { notify(Notice(error, saved: 0)) }
-                }
+                saveCapture(data, ext)
             }
         }
     }
@@ -130,7 +181,7 @@ final class CopyCoordinator {
 enum Notice: Equatable {
     case saved, copied, skippedPrivate, tooLarge, folder, failed, originalKept
 
-    init(_ error: Error, saved: Int) {
+    init(_ error: Error) {
         switch error as? StoreError {
         case .tooLarge: self = .tooLarge
         case .notRegularFile: self = .folder

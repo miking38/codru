@@ -81,7 +81,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // 창이 없어도 늦춰지거나(App Nap) 자동으로 종료되지 않게 한다. 맥이 잠드는 것은 막지 않는다.
         activity = ProcessInfo.processInfo.beginActivity(
             options: [.userInitiatedAllowingIdleSystemSleep, .automaticTerminationDisabled],
-            reason: "Watching for ⌘C ⌘C and new screenshots")
+            reason: "Watching for copies and new screenshots")
 
         applySettings()
         maintain()
@@ -97,13 +97,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             [weak self] _ in self?.sweep()
         }
 
-        if settings.didOnboard { captures.start() } else { showOnboarding() }
+        if settings.didOnboard { startKeeping() } else { showOnboarding() }
     }
 
     /// 응용 프로그램 폴더에서 다시 열면 보관함을 보여준다. 메뉴바 아이콘이 가려졌을 때도 쓸 수 있다.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
         if !settings.didOnboard, !isDemo { showOnboarding() } else { toggleLibrary() }
         return false
+    }
+
+    private func startKeeping() {
+        copies.start()
+        captures.start()
     }
 
     // MARK: 주기 작업
@@ -126,6 +131,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func applySettings() {
         store.retention = settings.retention
+        copies.applySettings()
         captures.configure(movesOriginals: settings.movesOriginals, extraFolders: settings.extraFolders)
     }
 
@@ -207,7 +213,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 LoginItem.set(opensAtLogin)
                 windows.removeValue(forKey: "welcome")?.close()
                 settings.didOnboard = true
-                captures.start()
+                startKeeping()
                 toggleLibrary()
             }
         }

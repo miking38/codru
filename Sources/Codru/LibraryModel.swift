@@ -93,6 +93,7 @@ final class LibraryModel: ObservableObject {
     /// 다시 복사와 드래그가 함께 쓰는 내용
     func pasteboardItem(_ item: Item, forDrag: Bool = false) -> NSPasteboardItem {
         let entry = NSPasteboardItem()
+        if !forDrag { entry.setString("", forType: PasteboardReader.ownType) }
         if let text = item.text {
             entry.setString(text, forType: .string)
             if item.kind == .link { entry.setString(text, forType: .URL) }

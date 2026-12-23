@@ -15,8 +15,8 @@ struct OnboardingView: View {
                     .frame(width: 44, height: 22)
                     .padding(.bottom, 8)
                 Text(L("반가워요, 챙겨예요", "Hi, I’m Codru")).font(.title.bold())
-                Text(L("⌘C를 두 번 누르면 챙겨두고, 스크린샷은 알아서 챙기고, 기간이 지나면 스스로 비워요.",
-                       "Press ⌘C twice and I’ll keep it. I pick up screenshots on my own, and empty things out when their time is up."))
+                Text(L("복사하면 챙겨두고, 스크린샷은 알아서 챙기고, 기간이 지나면 스스로 비워요.",
+                       "Copy something and I’ll keep it. I pick up screenshots on my own, and empty things out when their time is up."))
                     .fixedSize(horizontal: false, vertical: true)
             }
             .foregroundStyle(.white)
@@ -31,10 +31,10 @@ struct OnboardingView: View {
                         .fixedSize(horizontal: false, vertical: true)
                     OriginalsPicker(moves: $settings.movesOriginals)
                 }
-                section(L("권한이 필요해요", "Permissions")) {
-                    PermissionRow(title: L("입력 모니터링", "Input Monitoring"),
-                                  detail: L("⌘C 두 번과 캡처 단축키를 알아채는 데만 써요. 다른 키는 저장하지 않아요.",
-                                            "Only to notice ⌘C ⌘C and capture shortcuts. No other keys are stored."),
+                section(L("권한", "Permissions")) {
+                    PermissionRow(title: L("입력 모니터링 (선택)", "Input Monitoring (optional)"),
+                                  detail: L("클립보드로 찍은 스크린샷을 구분할 때 써요. 없어도 복사와 스크린샷 파일은 챙겨요.",
+                                            "Tells clipboard screenshots from copied images. Copies and screenshot files work without it."),
                                   ok: model.keysAllowed, action: Permissions.requestKeys)
                     HStack(alignment: .center, spacing: 10) {
                         Image(systemName: "folder").foregroundStyle(Theme.accent).imageScale(.large)

@@ -1,6 +1,6 @@
 # 챙겨 (Codru)
 
-⌘C를 두 번 누르면 챙겨두고, 스크린샷은 알아서 챙기고, 기간이 지나면 스스로 비우는 macOS 메뉴바 앱.
+복사하면 챙겨두고, 스크린샷은 알아서 챙기고, 기간이 지나면 스스로 비우는 macOS 메뉴바 앱.
 요구사항은 docs/SPEC.md, 설계는 docs/ARCHITECTURE.md, 선택 기록은 docs/DECISIONS.md.
 
 ## 명령

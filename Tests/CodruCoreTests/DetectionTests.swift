@@ -50,6 +50,22 @@ import Testing
     }
 }
 
+@Suite struct FollowerTests {
+    @Test func 새로_복사한_것만_한_번씩_알린다() {
+        var follower = ClipboardFollower(count: 5)
+        func sample(_ count: Int) -> Bool { follower.sample(count: count) }
+        #expect(!sample(5))
+        #expect(!sample(6))
+        #expect(sample(6))
+        #expect(!sample(6))
+        #expect(!sample(7))
+        #expect(!sample(8))
+        #expect(sample(8))
+        follower.recheck()
+        #expect(sample(8))
+    }
+}
+
 @Suite struct ShortcutTests {
     let combos = CaptureShortcuts.combos(from: nil)
 

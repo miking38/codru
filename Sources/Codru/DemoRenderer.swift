@@ -30,10 +30,10 @@ enum DemoRenderer {
                 try save("images", LibraryView(model: images))
                 let files = model(store)
                 files.shelf = .files
-                files.keysAllowed = false
+                files.unreadable = [files.systemFolder]
                 try save("files", LibraryView(model: files))
                 try save("empty", LibraryView(model: model(try DemoData.store(empty: true))))
-                try save("settings", SettingsView(model: text, settings: settings, height: 1010), radius: 10)
+                try save("settings", SettingsView(model: text, settings: settings, height: 1180), radius: 10)
                 let welcome = model(store)
                 welcome.keysAllowed = false
                 try save("welcome", OnboardingView(model: welcome, settings: settings, opensAtLogin: true, done: { _ in }), radius: 10)
