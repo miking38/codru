@@ -1,5 +1,5 @@
 <p align="center"><img src="docs/images/icon.png" width="128" alt="종이와 사진이 담긴 노란 서랍 아이콘"></p>
-<h1 align="center">챙겨</h1>
+<h1 align="center">Codru (챙겨)</h1>
 <p align="center">복사하면 챙겨두고, 스크린샷은 알아서 챙기고, 기간이 지나면 스스로 비우는 맥 메뉴바 앱</p>
 
 ![텍스트, 링크, 이미지 탭](docs/images/hero-ko.png)
